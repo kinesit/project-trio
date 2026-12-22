@@ -60,6 +60,8 @@ var interface := CombatInterface.new()
 
 ## Combat pour essayer les sorts : les monstres ne frappent pas et reprennent toute leur vie.
 var entrainement := false
+## Vrai combat contre un dragon, mais sans rien gagner ni perdre.
+var essai := false
 
 
 func _ready() -> void:
@@ -67,6 +69,7 @@ func _ready() -> void:
 		Reseau.preparer_solo(Partie.etape)
 	etape = int(Reseau.combat.etape)
 	entrainement = Reseau.combat.get("entrainement", false)
+	essai = Reseau.combat.get("essai", false)
 	alea.seed = int(Reseau.combat.graine)
 	Reseau.recu.connect(_recevoir)
 	add_child(_monde)
@@ -108,29 +111,48 @@ func _placer() -> void:
 			h.porter("contour", Color(c.couleur.lightened(0.3), 1.0))
 		u.installer(h, h.hauteur)
 	var monstres := Partie.monstres_de(etape)
-	# À moins de trois héros, les monstres sont moins costauds.
-	var absents: int = 3 - Reseau.combat.fiches.size()
-	var allege_pv := 1.0 - 0.3 * absents
-	var allege_degats := 1.0 - 0.2 * absents
 	for i in monstres.size():
-		var m := monstres[i]
-		var u := _creer(m.nom, PLACES_MONSTRES[monstres.size()][i], roundi(m.pv * Partie.force_pv(Partie.niveau_etape(etape)) * allege_pv * (30 if entrainement else 1)), m.vitesse, Partie.force_degats(Partie.niveau_etape(etape)) * (1.0 if m.boss else 1.35) * allege_degats, false)
-		u.boss = m.boss
-		u.vole = m.vole
-		u.attaques = m.attaques
-		u.couleur = Color("5a2a50")
-		var s := Sprite2D.new()
-		s.texture = m.image
-		s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		var t := m.image.get_size()
-		s.offset = Vector2(0, -t.y * 0.46)
-		s.scale = Vector2.ONE * m.taille / (t.y * 0.92)
-		var n := Node2D.new()
-		n.add_child(s)
-		u.installer(n, m.taille)
+		var u := _creer("", PLACES_MONSTRES[monstres.size()][i], 1, monstres[i].vitesse, 1.0, false)
+		_donner_forme(u, monstres[i])
+		u.installer(_dessin(monstres[i]), monstres[i].taille)
 	# Les plus bas à l'écran passent devant.
 	for u in unites:
 		u.z_index = int(u.place.y / 60.0)
+
+
+## Donne à un combattant les forces et les attaques d'un monstre.
+func _donner_forme(u: Combattant, m: Monstre) -> void:
+	# À moins de trois héros, les monstres sont moins costauds.
+	var absents: int = 3 - Reseau.combat.fiches.size()
+	var niveau := Partie.niveau_etape(etape)
+	u.nom = m.nom
+	u.pv_max = roundi(m.pv * Partie.force_pv(niveau) * (1.0 - 0.3 * absents) * (30 if entrainement else 1))
+	u.pv = u.pv_max
+	u.vitesse = m.vitesse
+	u.puissance = Partie.force_degats(niveau) * (1.0 if m.boss else 1.35) * (1.0 - 0.2 * absents)
+	u.boss = m.boss
+	u.vole = m.vole
+	u.attaques = m.attaques
+	u.renait = m.renait
+	u.couleur = Color("5a2a50")
+
+
+func _dessin(m: Monstre) -> Node2D:
+	var s := Sprite2D.new()
+	s.texture = m.image
+	s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	var t := m.image.get_size()
+	s.offset = Vector2(0, -t.y * 0.46)
+	s.scale = Vector2.ONE * m.taille / (t.y * 0.92)
+	var n := Node2D.new()
+	if m.aura.a > 0.0:
+		var devant := Node2D.new()
+		n.add_child(Aura.de_monstre(m, devant))
+		n.add_child(s)
+		n.add_child(devant)
+	else:
+		n.add_child(s)
+	return n
 
 
 func _creer(nom: String, place: Vector2, pv: int, vitesse: float, puissance: float, heros: bool) -> Combattant:
@@ -241,6 +263,9 @@ func _derouler() -> void:
 			await _tour_monstre(actif)
 		cadrer()
 		await attendre(0.22)
+		for u in unites:
+			if u.renait and not u.vivant() and vivants(true):
+				await _renaitre(u)
 		if not vivants(true) or not vivants(false):
 			gagne = not vivants(true).is_empty()
 			if gagne:
@@ -859,8 +884,42 @@ func _relever(t: Combattant) -> void:
 	interface.actualiser()
 
 
+## Un monstre à terre se relève dans sa seconde forme.
+func _renaitre(u: Combattant) -> void:
+	var m := u.renait
+	cadrer(u.place.x - 60, 1.12)
+	await attendre(0.7)
+	Sons.jouer("magie")
+	effets.cercle(u.position, m.aura, 2.2, 1.6)
+	for i in 3:
+		effets.aura(u.position, m.aura, 40)
+		_secousse = 6.0 + i * 4
+		await attendre(0.32)
+	interface.flash()
+	Sons.jouer("tonnerre")
+	effets.colonne(u.position, m.aura, 2.0, 1.0)
+	effets.explosion(u.milieu(), m.aura, 2.6)
+	effets.onde(u.position, m.aura, 3.0, true)
+	_secousse = 26
+	_donner_forme(u, m)
+	u.remplacer(_dessin(m), m.taille)
+	# Il se relève après l'action en cours, mais laisse un héros jouer avant.
+	u.prochain = actif.prochain + 30.0 / u.vitesse
+	u.poser(0, Vector2(0, 60), 0.0, Vector2(0.7, 0.4))
+	u.poser(0, Vector2.ZERO, 0.45)
+	interface.actualiser()
+	interface.annoncer("%s renaît !" % m.nom, "or")
+	await attendre(1.3)
+	cadrer()
+
+
 func _tomber(t: Combattant) -> void:
-	if t.heros:
+	if t.renait:
+		# Il s'effondre et noircit, mais reste là : voir _renaitre.
+		effets.explosion(t.milieu(), t.renait.aura, 1.5)
+		t.poser(-0.12, Vector2(20, 30), 0.5, Vector2(1.05, 0.72))
+		create_tween().tween_property(t.image, "modulate", Color(0.16, 0.12, 0.14), 0.5)
+	elif t.heros:
 		(t.image as Heros2D).matiere.set_shader_parameter("gris", 1.0)
 		t.poser(-0.32, Vector2(-30, 46), 0.4, Vector2(1, 0.9))
 		create_tween().tween_property(t, "modulate:a", 0.55, 0.5)

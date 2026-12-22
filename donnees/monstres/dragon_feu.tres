@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/donnees/monstre.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/donnees/attaque.gd" id="2"]
 [ext_resource type="Texture2D" path="res://images/monstres/dragon_feu.png" id="3"]
+[ext_resource type="Resource" path="res://donnees/monstres/dragon_feu_noir.tres" id="4"]
 
 [sub_resource type="Resource" id="a0"]
 script = ExtResource("2")
@@ -33,10 +34,12 @@ si_blesse = true
 
 [resource]
 script = ExtResource("1")
-nom = "Dragon de feu"
+nom = "Ignis, dragon de feu"
 image = ExtResource("3")
-pv = 1000
+pv = 650
 vitesse = 12.5
-taille = 380.0
+taille = 430.0
 boss = true
+aura = Color(1, 0.42, 0.1, 1)
+renait = ExtResource("4")
 attaques = Array[ExtResource("2")]([SubResource("a0"), SubResource("a1"), SubResource("a2"), SubResource("a3")])

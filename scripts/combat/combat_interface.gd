@@ -55,15 +55,24 @@ func preparer(c: Combat) -> void:
 	quitter.position = Vector2(1180, 14)
 	quitter.pressed.connect(func() -> void:
 		# Un deuxième appui confirme, pour ne pas perdre un combat par erreur.
-		if quitter.text == "Quitter" and not combat.entrainement:
+		if quitter.text == "Quitter" and not combat.entrainement and not combat.essai:
 			quitter.text = "Vraiment ?"
 			get_tree().create_timer(2.5, true, false, true).timeout.connect(func() -> void: quitter.text = "Quitter")
 			return
 		var ligne := Reseau.en_ligne
-		var essai := combat.entrainement
+		var essai := combat.entrainement or combat.essai
 		Reseau.quitter()
 		Partie.aller("accueil" if ligne or essai else "aventure"))
 	_racine.add_child(quitter)
+	if combat.entrainement:
+		var ignis := Style.bouton("Affronter Ignis", true)
+		ignis.add_theme_font_size_override("font_size", 16)
+		ignis.focus_mode = Control.FOCUS_NONE
+		ignis.position = Vector2(1010, 14)
+		ignis.pressed.connect(func() -> void:
+			Reseau.preparer_essai(107)
+			Partie.aller("combat"))
+		_racine.add_child(ignis)
 	_racine.add_child(_fleches)
 	_fleches.draw.connect(_dessiner_fleches)
 	_eclair.color = Color(1, 1, 1, 0)
@@ -117,6 +126,7 @@ func actualiser() -> void:
 		for e in u.etats:
 			details.append(NOMS_ETATS[e])
 		p.chiffres.text = "  ".join(details)
+		p.nom.text = u.nom
 		p.nom.add_theme_color_override("font_color", Style.OR if u == combat.actif else Style.CLAIR)
 		p.noeud.visible = u.heros or u.vivant()
 	for n in _frise.get_children():

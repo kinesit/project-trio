@@ -27,7 +27,9 @@ func montrer(c: Combat, gagne: bool) -> void:
 	sous.position = Vector2(360, 38)
 	add_child(sous)
 	var gains := _cadre("Ce que tu as gagné", Vector2(60, 84), Vector2(664, 540), Style.OR)
-	if gagne:
+	if c.essai:
+		gains.add_child(_phrase("C'était un essai avec une équipe de niveau 100 : rien n'est gagné ni perdu.\n\nPour affronter Ignis pour de vrai, et gagner une rune de feu, il faut battre le boss du désert."))
+	elif gagne:
 		_gagner(gains)
 	else:
 		gains.add_child(_phrase("Rien cette fois. Tu gardes tes niveaux et tes objets.\n\nPour y arriver : pare au bon moment, change d'équipement, ou refais une étape plus facile pour gagner de l'expérience."))
@@ -76,15 +78,18 @@ func _boutons(gagne: bool) -> void:
 	bas.add_theme_constant_override("separation", 14)
 	bas.position = Vector2(60, 640)
 	add_child(bas)
-	var suite := gagne and _combat.etape < Partie.DERNIERE_ETAPE
+	var suite := gagne and not _combat.essai and _combat.etape < Partie.DERNIERE_ETAPE
 	if not Reseau.en_ligne:
-		var b := Style.bouton("Étape suivante" if suite else "Combattre encore" if gagne else "Recommencer l'étape", true)
+		var b := Style.bouton("Étape suivante" if suite else "Combattre encore" if gagne or _combat.essai else "Recommencer l'étape", true)
 		b.custom_minimum_size = Vector2(230, 54)
 		b.pressed.connect(func() -> void:
 			if suite:
 				Partie.etape = _combat.etape + 1
 			Partie.sauver()
-			Reseau.preparer_solo(Partie.etape)
+			if _combat.essai:
+				Reseau.preparer_essai(_combat.etape)
+			else:
+				Reseau.preparer_solo(Partie.etape)
 			Partie.aller("combat"))
 		bas.add_child(b)
 	var r := Style.bouton("Retour au salon" if Reseau.en_ligne else "Retour à l'aventure", Reseau.en_ligne)

@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="Monstre" format=3]
+
+[ext_resource type="Script" path="res://scripts/donnees/monstre.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/donnees/attaque.gd" id="2"]
+[ext_resource type="Texture2D" path="res://images/monstres/dragon_feu_noir.png" id="3"]
+
+[sub_resource type="Resource" id="a0"]
+script = ExtResource("2")
+nom = "Souffle noir"
+degats = 21
+rythme = PackedFloat32Array(1.2, 0.5)
+touche_tous = true
+
+[sub_resource type="Resource" id="a1"]
+script = ExtResource("2")
+nom = "Griffes de cendre"
+degats = 14
+rythme = PackedFloat32Array(1.0, 0.4, 0.4, 0.75)
+
+[sub_resource type="Resource" id="a2"]
+script = ExtResource("2")
+nom = "Morsure"
+degats = 38
+rythme = PackedFloat32Array(1.35)
+
+[sub_resource type="Resource" id="a3"]
+script = ExtResource("2")
+nom = "Apocalypse noire"
+degats = 17
+rythme = PackedFloat32Array(1.1, 0.5, 0.35, 0.8)
+touche_tous = true
+
+[resource]
+script = ExtResource("1")
+nom = "Ignis le Noir"
+image = ExtResource("3")
+pv = 550
+vitesse = 13.5
+taille = 455.0
+boss = true
+aura = Color(0.55, 0.02, 0.06, 1)
+aura_bord = Color(0.08, 0.01, 0.03, 1)
+aura_coeur = Color(1, 0.16, 0.14, 1)
+attaques = Array[ExtResource("2")]([SubResource("a0"), SubResource("a1"), SubResource("a2"), SubResource("a3")])

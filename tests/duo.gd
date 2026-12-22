@@ -1,6 +1,7 @@
 extends "res://tests/robot.gd"
 ## Teste le jeu à plusieurs avec plusieurs Godot sur la même machine.
 ## Lance un « hote <joueurs> » puis des « client » ; à la fin, chacun écrit l'état du combat : ils doivent être identiques.
+## « hote <joueurs> <étape> » choisit le combat, par exemple 107 pour voir la seconde forme d'Ignis.
 ## « client roi » joue le Roi des Cartes, dont le hasard doit tomber pareil partout.
 ## « client part » quitte en plein combat, pour vérifier que l'hôte reprend son héros.
 
@@ -24,6 +25,8 @@ func _jouer() -> void:
 		while Reseau.joueurs.size() < int(a[1]) or not Reseau.tous_prets():
 			await get_tree().process_frame
 		Combat.vitesse_jeu = 6.0
+		if a.size() > 2:
+			Reseau.etape = int(a[2])
 		Reseau.lancer()
 	else:
 		Reseau.rejoindre(Reseau._faire_code("0.0.0.0", "127.0.0.1"))

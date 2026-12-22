@@ -3,6 +3,7 @@ extends Node
 ## godot --headless res://tests/robot.tscn -- <niveau d'adresse de 0 à 1> <étape>[,<étape>…] [répétitions] [classe,classe,classe] [runes par héros,rang]
 ## Les étapes 101 à 107 sont les dragons.
 ## godot --headless res://tests/robot.tscn -- 1 entrainement   vérifie le combat pour essayer les sorts.
+## godot --headless res://tests/robot.tscn -- <adresse> essai   combat d'essai contre Ignis, sans effet sur la partie.
 ## godot --headless res://tests/robot.tscn -- <adresse> aventure   enchaîne les 100 étapes depuis le niveau 1.
 
 var adresse := 0.6
@@ -33,6 +34,12 @@ func _jouer() -> void:
 	adresse = float(a[0]) if a else 0.6
 	if a.size() > 1 and a[1] == "aventure":
 		await _aventure()
+	elif a.size() > 1 and a[1] == "essai":
+		var avant := JSON.stringify(Partie.progres) + str(Partie.sac.size(), Partie.etape, Partie.etape_max)
+		for i in 3:
+			await _combattre(107, true)
+			print("essai contre Ignis : gagné %s, %d tours, forme finale %s, partie intacte %s" % [combat.gagne, combat.tours, combat.unites[-1].nom, avant == JSON.stringify(Partie.progres) + str(Partie.sac.size(), Partie.etape, Partie.etape_max)])
+			combat.free()
 	elif a.size() > 1 and a[1] == "entrainement":
 		await _entrainement()
 	else:
@@ -106,9 +113,12 @@ func _vie() -> float:
 	return v
 
 
-func _combattre(n: int) -> void:
-	Partie.etape = n
-	Reseau.preparer_solo(n)
+func _combattre(n: int, essai := false) -> void:
+	if essai:
+		Reseau.preparer_essai(n)
+	else:
+		Partie.etape = n
+		Reseau.preparer_solo(n)
 	combat = load("res://scenes/combat.tscn").instantiate()
 	add_child(combat)
 	Engine.time_scale = Combat.vitesse_jeu

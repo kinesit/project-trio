@@ -46,6 +46,8 @@ var boss := false
 var couleur := Color.WHITE
 var sorts: Array[Sort] = []
 var attaques: Array[Attaque] = []
+## La forme sous laquelle un monstre revient quand il tombe.
+var renait: Monstre
 ## Sort.Etat -> tours restants.
 var etats := {}
 
@@ -83,6 +85,15 @@ func installer(image_: Node2D, hauteur_: float) -> void:
 	_ombre.position.y = -4
 	add_child(_ombre)
 	add_child(_corps)
+	_corps.add_child(image)
+
+
+## Change d'apparence en plein combat (seconde forme d'un monstre).
+func remplacer(image_: Node2D, hauteur_: float) -> void:
+	image.queue_free()
+	image = image_
+	hauteur = hauteur_
+	_ombre.scale = Vector2(hauteur * 0.0052, hauteur * 0.0011)
 	_corps.add_child(image)
 
 

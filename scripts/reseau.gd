@@ -75,6 +75,18 @@ func preparer_entrainement() -> void:
 		f.niveau = Partie.NIVEAU_MAX
 
 
+## Un vrai combat contre un dragon, avec une équipe de niveau 100 bien équipée. Rien n'y est gagné ni perdu.
+func preparer_essai(n: int) -> void:
+	preparer_solo(n)
+	combat.essai = true
+	for f in combat.fiches:
+		f.niveau = Partie.NIVEAU_MAX
+		f.stats = f.stats.duplicate()
+		f.stats.degats = maxf(f.stats.degats, 0.7)
+		f.stats.pv = maxf(f.stats.pv, 0.7)
+		f.stats.vitesse = maxf(f.stats.vitesse, 0.3)
+
+
 ## Envoie un choix de combat aux autres.
 func publier(cle: String, valeur: Variant) -> void:
 	if en_ligne:

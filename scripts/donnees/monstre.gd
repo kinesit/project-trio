@@ -13,4 +13,11 @@ extends Resource
 @export var vole := false
 ## Coché pour un boss : moins ralenti, plus fort quand il est blessé.
 @export var boss := false
+## Couleur des flammes autour de lui. Transparente : pas de flammes.
+@export var aura := Color.TRANSPARENT
+## Couleurs du bord et du cœur de ces flammes.
+@export var aura_bord := Color("c8240a")
+@export var aura_coeur := Color("ffd866")
+## Sa seconde forme : quand il tombe, il revient sous cette apparence. Vide : il tombe pour de bon.
+@export var renait: Monstre
 @export var attaques: Array[Attaque] = []
