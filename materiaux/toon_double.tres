@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://cmky54f0ynbci"]
+
+[ext_resource type="Shader" path="res://materiaux/toon_double.gdshader" id="1"]
+[ext_resource type="Material" path="res://materiaux/contour.tres" id="2"]
+
+[resource]
+render_priority = 0
+next_pass = ExtResource("2")
+shader = ExtResource("1")

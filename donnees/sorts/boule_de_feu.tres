@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://bu1b34gftp3mu"]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Boule de feu"
+description = "Enflamme la cible. Une flèche de la Rôdeuse déclenche alors un combo."
+pa = 3
+degats = 21
+etat = 2
+animation = 5
+couleur = Color(1, 0.4157, 0.1176, 1)

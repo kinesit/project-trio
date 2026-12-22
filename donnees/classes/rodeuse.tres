@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Classe" format=3 uid="uid://du25xwc4c6lt6"]
+
+[ext_resource type="Script" path="res://scripts/donnees/classe.gd" id="1"]
+[ext_resource type="PackedScene" path="res://personnages/rodeuse.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="3"]
+[ext_resource type="Resource" path="res://donnees/sorts/tir.tres" id="4"]
+[ext_resource type="Resource" path="res://donnees/sorts/marque.tres" id="5"]
+[ext_resource type="Resource" path="res://donnees/sorts/baume.tres" id="6"]
+[ext_resource type="Resource" path="res://donnees/sorts/double_tir.tres" id="7"]
+
+[resource]
+script = ExtResource("1")
+nom = "Rôdeuse"
+couleur = Color(0.2275, 0.6588, 0.4235, 1)
+pv = 105
+vitesse = 13.0
+modele = ExtResource("2")
+sorts = Array[ExtResource("3")]([ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7")])

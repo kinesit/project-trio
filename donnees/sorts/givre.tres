@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://dxt8kkuw56seh"]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Givre"
+description = "Touche tous les ennemis et retarde leur prochain tour."
+pa = 4
+cible = 1
+degats = 15
+etat = 3
+animation = 6
+couleur = Color(0.5608, 0.902, 1, 1)

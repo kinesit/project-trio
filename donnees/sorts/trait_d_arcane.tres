@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://dvid01r3h8y8v"]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Trait d'arcane"
+description = "Un éclat d'énergie violette."
+degats = 16
+animation = 5
+couleur = Color(0.6627, 0.2392, 1, 1)

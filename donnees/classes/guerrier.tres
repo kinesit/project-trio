@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Classe" format=3 uid="uid://gqi2bbhro61d"]
+
+[ext_resource type="Script" path="res://scripts/donnees/classe.gd" id="1"]
+[ext_resource type="PackedScene" path="res://personnages/guerrier.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="3"]
+[ext_resource type="Resource" path="res://donnees/sorts/frappe.tres" id="4"]
+[ext_resource type="Resource" path="res://donnees/sorts/brise_garde.tres" id="5"]
+[ext_resource type="Resource" path="res://donnees/sorts/rempart.tres" id="6"]
+[ext_resource type="Resource" path="res://donnees/sorts/croix_ecarlate.tres" id="7"]
+
+[resource]
+script = ExtResource("1")
+nom = "Guerrier"
+couleur = Color(0.8471, 0.2039, 0.1686, 1)
+pv = 150
+vitesse = 9.0
+modele = ExtResource("2")
+sorts = Array[ExtResource("3")]([ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7")])

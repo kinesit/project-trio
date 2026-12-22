@@ -1,0 +1,188 @@
+[gd_scene format=3 uid="uid://dgm3qu5k5b66n"]
+
+[ext_resource type="Script" path="res://scripts/combat/combat.gd" id="1"]
+[ext_resource type="Resource" path="res://donnees/sorts/potion.tres" id="2"]
+[ext_resource type="Resource" path="res://donnees/sorts/plume.tres" id="3"]
+[ext_resource type="Resource" path="res://donnees/rencontres/1_oree_du_bois.tres" id="4"]
+[ext_resource type="Script" path="res://scripts/combat/effets.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/combat/combat_interface.gd" id="6"]
+
+[node name="Combat" type="Node3D"]
+script = ExtResource("1")
+potion = ExtResource("2")
+plume = ExtResource("3")
+rencontre_test = ExtResource("4")
+
+[node name="Camera" type="Camera3D" parent="."]
+current = true
+fov = 38.0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 12.6)
+
+[node name="Effets" type="Node3D" parent="."]
+script = ExtResource("5")
+
+[node name="Interface" type="CanvasLayer" parent="."]
+script = ExtResource("6")
+
+[node name="Flash" type="ColorRect" parent="Interface"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 0.97, 0.88, 0)
+
+[node name="Monde" type="Control" parent="Interface"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Ordre" type="HBoxContainer" parent="Interface"]
+unique_name_in_owner = true
+offset_left = 14.0
+offset_top = 12.0
+offset_right = 900.0
+offset_bottom = 44.0
+theme_override_constants/separation = 5
+
+[node name="Annonce" type="Label" parent="Interface"]
+unique_name_in_owner = true
+anchor_right = 1.0
+anchors_preset = 10
+offset_top = 112.0
+offset_bottom = 170.0
+theme_type_variation = &"Titre"
+theme_override_font_sizes/font_size = 42
+theme_override_colors/font_outline_color = Color(0.1725, 0.09412, 0.2196, 1)
+theme_override_constants/outline_size = 12
+horizontal_alignment = 1
+
+[node name="Equipe" type="HBoxContainer" parent="Interface"]
+unique_name_in_owner = true
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = -110.0
+offset_right = 520.0
+offset_bottom = -14.0
+grow_vertical = 0
+theme_override_constants/separation = 8
+
+[node name="Menu" type="PanelContainer" parent="Interface"]
+unique_name_in_owner = true
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -660.0
+offset_top = -230.0
+offset_right = -14.0
+offset_bottom = -14.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="V" type="VBoxContainer" parent="Interface/Menu"]
+theme_override_constants/separation = 9
+
+[node name="Haut" type="HBoxContainer" parent="Interface/Menu/V"]
+
+[node name="Nom" type="Label" parent="Interface/Menu/V/Haut"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_type_variation = &"Titre"
+
+[node name="PA" type="Label" parent="Interface/Menu/V/Haut"]
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(1, 0.8275, 0.3608, 1)
+theme_override_font_sizes/font_size = 24
+
+[node name="Liste" type="GridContainer" parent="Interface/Menu/V"]
+unique_name_in_owner = true
+columns = 3
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+
+[node name="Bas" type="HBoxContainer" parent="Interface/Menu/V"]
+theme_override_constants/separation = 12
+
+[node name="Aide" type="Label" parent="Interface/Menu/V/Bas"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 17
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="FinDuTour" type="Button" parent="Interface/Menu/V/Bas"]
+unique_name_in_owner = true
+theme_type_variation = &"Principal"
+text = "Finir le tour (F)"
+
+[node name="Defense" type="HBoxContainer" parent="Interface"]
+unique_name_in_owner = true
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -394.0
+offset_top = -86.0
+offset_right = -14.0
+offset_bottom = -14.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_constants/separation = 10
+
+[node name="Parade" type="Button" parent="Interface/Defense"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(185, 0)
+focus_mode = 0
+theme_type_variation = &"Principal"
+text = "Parade (E)"
+
+[node name="Esquive" type="Button" parent="Interface/Defense"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(185, 0)
+focus_mode = 0
+text = "Esquive (Espace)"
+
+[node name="Panneau" type="PanelContainer" parent="Interface"]
+unique_name_in_owner = true
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -280.0
+offset_right = 280.0
+offset_top = -60.0
+offset_bottom = 60.0
+grow_horizontal = 2
+grow_vertical = 2
+process_mode = 3
+
+[node name="V" type="VBoxContainer" parent="Interface/Panneau"]
+theme_override_constants/separation = 12
+
+[node name="PanneauTitre" type="Label" parent="Interface/Panneau/V"]
+unique_name_in_owner = true
+theme_type_variation = &"Titre"
+theme_override_font_sizes/font_size = 34
+
+[node name="PanneauTexte" type="Label" parent="Interface/Panneau/V"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(520, 0)
+autowrap_mode = 3
+
+[node name="PanneauBouton" type="Button" parent="Interface/Panneau/V"]
+unique_name_in_owner = true
+theme_type_variation = &"Principal"
+size_flags_horizontal = 0

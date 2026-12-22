@@ -1,3 +1,8 @@
+# Fichiers fabriqués par Godot sur chaque PC
+.godot/
+/export/
+*.tmp
 node_modules/
 .DS_Store
 Thumbs.db
+desktop.ini

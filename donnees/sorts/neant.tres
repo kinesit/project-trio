@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://d4foba0mgfhqd"]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Néant"
+description = "Une sphère aspire tous les ennemis, puis explose."
+pa = 5
+cible = 1
+degats = 27
+animation = 9
+couleur = Color(0.7804, 0.4824, 1, 1)

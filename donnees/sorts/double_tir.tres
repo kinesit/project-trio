@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://nf7nb5utlx08"]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Double tir"
+description = "Deux flèches à la suite."
+pa = 3
+degats = 25
+animation = 11
+couleur = Color(1, 0.8784, 0.5412, 1)

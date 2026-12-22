@@ -1,0 +1,274 @@
+[gd_scene format=3 uid="uid://bditbvxr18ty4"]
+
+[ext_resource type="Script" path="res://scripts/exploration/zone.gd" id="1"]
+[ext_resource type="PackedScene" path="res://objets/sol_bois.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://objets/mur_bois.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://objets/tapis.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://objets/cheminee.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://objets/etagere.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://objets/lustre.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://objets/banniere_rouge.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://objets/banniere_violette.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://objets/banniere_verte.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://objets/fenetre.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://objets/comptoir.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://objets/tonneau.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://objets/table.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://objets/tabouret.tscn" id="15"]
+[ext_resource type="PackedScene" path="res://objets/habitant.tscn" id="16"]
+[ext_resource type="Resource" path="res://donnees/rencontres/1_oree_du_bois.tres" id="17"]
+[ext_resource type="Resource" path="res://donnees/rencontres/2_clairiere.tres" id="18"]
+[ext_resource type="Resource" path="res://donnees/rencontres/3_sentier_des_cloches.tres" id="19"]
+[ext_resource type="Resource" path="res://donnees/rencontres/4_gardien_de_la_tour.tres" id="20"]
+[ext_resource type="Resource" path="res://donnees/rencontres/5_gardien_en_colere.tres" id="21"]
+[ext_resource type="Script" path="res://scripts/donnees/rencontre.gd" id="22"]
+[ext_resource type="PackedScene" path="res://objets/tableau_quetes.tscn" id="23"]
+[ext_resource type="PackedScene" path="res://objets/porte.tscn" id="24"]
+
+[sub_resource type="Environment" id="s1"]
+background_mode = 1
+background_color = Color(0.1725, 0.09412, 0.2196, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.851, 0.6588, 0.5647, 1)
+ambient_light_energy = 0.55
+
+[node name="Taverne" type="Node3D"]
+script = ExtResource("1")
+nom = "La taverne du Croissant"
+
+[node name="Ambiance" type="WorldEnvironment" parent="."]
+environment = SubResource("s1")
+
+[node name="Lampe" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.76484, 0.54209, -0.34807, 0, 0.5403, 0.84147, 0.64422, -0.64359, 0.41325, 0, 8, 0)
+light_color = Color(1, 0.8235, 0.6275, 1)
+light_energy = 0.4
+shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 30.0
+
+[node name="Depart" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 1.5)
+
+[node name="Sol" type="Node3D" parent="."]
+
+[node name="Murs" type="Node3D" parent="."]
+
+[node name="Decor" type="Node3D" parent="."]
+
+[node name="Meubles" type="Node3D" parent="."]
+
+[node name="Habitants" type="Node3D" parent="."]
+
+[node name="SolBois" parent="Sol" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -6)
+
+[node name="SolBois2" parent="Sol" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -2)
+
+[node name="SolBois3" parent="Sol" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 2)
+
+[node name="SolBois4" parent="Sol" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 6)
+
+[node name="MurBois" parent="Murs" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -8)
+
+[node name="MurBois2" parent="Murs" instance=ExtResource("3")]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, -8, 0, 8)
+
+[node name="SolBois5" parent="Sol" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -6)
+
+[node name="SolBois6" parent="Sol" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -2)
+
+[node name="SolBois7" parent="Sol" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 2)
+
+[node name="SolBois8" parent="Sol" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 6)
+
+[node name="MurBois3" parent="Murs" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -8)
+
+[node name="MurBois4" parent="Murs" instance=ExtResource("3")]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, -4, 0, 8)
+
+[node name="SolBois9" parent="Sol" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6)
+
+[node name="SolBois10" parent="Sol" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
+
+[node name="SolBois11" parent="Sol" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2)
+
+[node name="SolBois12" parent="Sol" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 6)
+
+[node name="MurBois5" parent="Murs" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8)
+
+[node name="MurBois6" parent="Murs" instance=ExtResource("3")]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 0, 0, 8)
+
+[node name="SolBois13" parent="Sol" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -6)
+
+[node name="SolBois14" parent="Sol" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -2)
+
+[node name="SolBois15" parent="Sol" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 2)
+
+[node name="SolBois16" parent="Sol" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 6)
+
+[node name="MurBois7" parent="Murs" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -8)
+
+[node name="MurBois8" parent="Murs" instance=ExtResource("3")]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 4, 0, 8)
+
+[node name="SolBois17" parent="Sol" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -6)
+
+[node name="SolBois18" parent="Sol" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -2)
+
+[node name="SolBois19" parent="Sol" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 2)
+
+[node name="SolBois20" parent="Sol" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 6)
+
+[node name="MurBois9" parent="Murs" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -8)
+
+[node name="MurBois10" parent="Murs" instance=ExtResource("3")]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 8, 0, 8)
+
+[node name="MurBois11" parent="Murs" instance=ExtResource("3")]
+transform = Transform3D(6.1232e-17, 0, 1, 0, 1, 0, -1, 0, 6.1232e-17, -10, 0, -6)
+
+[node name="MurBois12" parent="Murs" instance=ExtResource("3")]
+transform = Transform3D(6.1232e-17, 0, -1, 0, 1, 0, 1, 0, 6.1232e-17, 10, 0, -6)
+
+[node name="MurBois13" parent="Murs" instance=ExtResource("3")]
+transform = Transform3D(6.1232e-17, 0, 1, 0, 1, 0, -1, 0, 6.1232e-17, -10, 0, -2)
+
+[node name="MurBois14" parent="Murs" instance=ExtResource("3")]
+transform = Transform3D(6.1232e-17, 0, -1, 0, 1, 0, 1, 0, 6.1232e-17, 10, 0, -2)
+
+[node name="MurBois15" parent="Murs" instance=ExtResource("3")]
+transform = Transform3D(6.1232e-17, 0, 1, 0, 1, 0, -1, 0, 6.1232e-17, -10, 0, 2)
+
+[node name="MurBois16" parent="Murs" instance=ExtResource("3")]
+transform = Transform3D(6.1232e-17, 0, -1, 0, 1, 0, 1, 0, 6.1232e-17, 10, 0, 2)
+
+[node name="MurBois17" parent="Murs" instance=ExtResource("3")]
+transform = Transform3D(6.1232e-17, 0, 1, 0, 1, 0, -1, 0, 6.1232e-17, -10, 0, 6)
+
+[node name="MurBois18" parent="Murs" instance=ExtResource("3")]
+transform = Transform3D(6.1232e-17, 0, -1, 0, 1, 0, 1, 0, 6.1232e-17, 10, 0, 6)
+
+[node name="Tapis" parent="Decor" instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1)
+
+[node name="Cheminee" parent="Decor" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -7.2)
+
+[node name="Etagere" parent="Decor" instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -7.75)
+
+[node name="Lustre" parent="Decor" instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 4.6, 0.5)
+
+[node name="Lustre2" parent="Decor" instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 4.6, 0.5)
+
+[node name="BanniereRouge" parent="Decor" instance=ExtResource("8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 3, -7.7)
+
+[node name="BanniereViolette" parent="Decor" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 3, -7.7)
+
+[node name="BanniereVerte" parent="Decor" instance=ExtResource("10")]
+transform = Transform3D(6.1232e-17, 0, -1, 0, 1, 0, 1, 0, 6.1232e-17, 9.7, 3, 2)
+
+[node name="Fenetre" parent="Decor" instance=ExtResource("11")]
+transform = Transform3D(6.1232e-17, 0, 1, 0, 1, 0, -1, 0, 6.1232e-17, -9.75, 3.4, -3.9)
+
+[node name="Fenetre2" parent="Decor" instance=ExtResource("11")]
+transform = Transform3D(6.1232e-17, 0, 1, 0, 1, 0, -1, 0, 6.1232e-17, -9.75, 3.4, 4.1)
+
+[node name="Fenetre3" parent="Decor" instance=ExtResource("11")]
+transform = Transform3D(6.1232e-17, 0, -1, 0, 1, 0, 1, 0, 6.1232e-17, 9.75, 3.4, -1.9)
+
+[node name="Comptoir" parent="Meubles" instance=ExtResource("12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -4.4)
+
+[node name="Tonneau" parent="Meubles" instance=ExtResource("13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.1, 0, -6.9)
+
+[node name="Tonneau2" parent="Meubles" instance=ExtResource("13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 0, -5.7)
+
+[node name="Tonneau3" parent="Meubles" instance=ExtResource("13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -6.8)
+
+[node name="Table" parent="Meubles" instance=ExtResource("14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -1)
+
+[node name="Tabouret" parent="Meubles" instance=ExtResource("15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.3033, 0, -0.18127)
+
+[node name="Tabouret2" parent="Meubles" instance=ExtResource("15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8109, 0, -0.3803)
+
+[node name="Tabouret3" parent="Meubles" instance=ExtResource("15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3731, 0, -2.4444)
+
+[node name="Table2" parent="Meubles" instance=ExtResource("14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 0, 4)
+
+[node name="Tabouret4" parent="Meubles" instance=ExtResource("15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1033, 0, 4.8187)
+
+[node name="Tabouret5" parent="Meubles" instance=ExtResource("15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6109, 0, 4.6197)
+
+[node name="Tabouret6" parent="Meubles" instance=ExtResource("15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.1731, 0, 2.5556)
+
+[node name="Table3" parent="Meubles" instance=ExtResource("14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 0, 1.6)
+
+[node name="Tabouret7" parent="Meubles" instance=ExtResource("15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.7967, 0, 2.4187)
+
+[node name="Tabouret8" parent="Meubles" instance=ExtResource("15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2891, 0, 2.2197)
+
+[node name="Tabouret9" parent="Meubles" instance=ExtResource("15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.7269, 0, 0.15556)
+
+[node name="Tavernier" parent="Habitants" instance=ExtResource("16")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -5.7)
+nom = "Le tavernier"
+rayon = 3.4
+texte = "Bienvenue au Croissant, vous trois !
+On raconte qu'un trésor dort quelque part dans le royaume. Mais la forêt, derrière cette porte, n'est plus sûre.
+Les Champignards tapent fort mais lentement. Regarde leur élan, et pare au dernier moment.
+Reviens te reposer ici quand tu veux : je te donnerai des potions."
+
+[node name="TableauQuetes" parent="Meubles" instance=ExtResource("23")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -7.3)
+rencontres = Array[ExtResource("22")]([ExtResource("17"), ExtResource("18"), ExtResource("19"), ExtResource("20"), ExtResource("21")])
+
+[node name="PorteForet" parent="Murs" instance=ExtResource("24")]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 0, 0, 7.75)
+invite = "Partir en forêt"
+destination = "res://scenes/zones/foret.tscn"

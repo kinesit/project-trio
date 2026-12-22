@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://caqihrpus102w"]
+
+[ext_resource type="Script" path="res://scripts/exploration/passage.gd" id="1"]
+
+[node name="Passage" type="Node3D"]
+script = ExtResource("1")
+invite = "Partir"
+rayon = 3.0

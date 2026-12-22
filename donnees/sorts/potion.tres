@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://breesllciroga"]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Potion"
+description = "Rend 50 PV à un allié."
+pa = 1
+cible = 2
+soin = 50
+animation = 16
+couleur = Color(1, 0.6039, 0.7529, 1)
+objet = "potion"

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://cjva821rp0o2v"]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Pas de l'ombre"
+description = "Disparaît et frappe la cible dans le dos."
+pa = 5
+degats = 46
+animation = 4
+couleur = Color(0.6902, 0.08627, 0.2196, 1)

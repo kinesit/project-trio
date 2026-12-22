@@ -1,0 +1,102 @@
+[gd_resource type="Theme" format=3 uid="uid://drvetkkba6m35"]
+
+[ext_resource type="FontFile" path="res://polices/AlegreyaSans-Bold.ttf" id="1"]
+[ext_resource type="FontFile" path="res://polices/BerkshireSwash-Regular.ttf" id="2"]
+
+[sub_resource type="StyleBoxFlat" id="bouton"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.263, 0.153, 0.322, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="focus"]
+draw_center = false
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.827, 0.361, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="survol"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.365, 0.227, 0.439, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="panneau"]
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 14.0
+bg_color = Color(0.173, 0.094, 0.22, 0.94)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="principal"]
+content_margin_left = 18.0
+content_margin_top = 8.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(1, 0.353, 0.235, 1)
+border_width_bottom = 4
+border_color = Color(0.788, 0.227, 0.141, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="barre"]
+bg_color = Color(0.078, 0.039, 0.106, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="plein"]
+bg_color = Color(0.435, 0.863, 0.478, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[resource]
+default_font = ExtResource("1")
+default_font_size = 19
+Button/colors/font_color = Color(1, 0.957, 0.875, 1)
+Button/colors/font_disabled_color = Color(1, 0.957, 0.875, 0.4)
+Button/styles/disabled = SubResource("bouton")
+Button/styles/focus = SubResource("focus")
+Button/styles/hover = SubResource("survol")
+Button/styles/normal = SubResource("bouton")
+Button/styles/pressed = SubResource("survol")
+Label/colors/font_color = Color(1, 0.957, 0.875, 1)
+PanelContainer/styles/panel = SubResource("panneau")
+Principal/base_type = &"Button"
+Principal/colors/font_color = Color(0.165, 0.027, 0.02, 1)
+Principal/colors/font_focus_color = Color(0.165, 0.027, 0.02, 1)
+Principal/colors/font_hover_color = Color(0.165, 0.027, 0.02, 1)
+Principal/colors/font_pressed_color = Color(0.165, 0.027, 0.02, 1)
+Principal/styles/hover = SubResource("principal")
+Principal/styles/normal = SubResource("principal")
+Principal/styles/pressed = SubResource("principal")
+ProgressBar/styles/background = SubResource("barre")
+ProgressBar/styles/fill = SubResource("plein")
+Titre/base_type = &"Label"
+Titre/font_sizes/font_size = 27
+Titre/fonts/font = ExtResource("2")

@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://bd5q7nl2mgeqk"]
+
+[ext_resource type="PackedScene" path="res://modeles/objets/fenetre.glb" id="1"]
+
+[node name="Fenetre" type="Node3D"]
+
+[node name="Modele" parent="." instance=ExtResource("1")]

@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://bumsodwyx6hmr"]
+
+[ext_resource type="PackedScene" path="res://modeles/objets/chemin.glb" id="1"]
+
+[node name="Chemin" type="Node3D"]
+
+[node name="Modele" parent="." instance=ExtResource("1")]

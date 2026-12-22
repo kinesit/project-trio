@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://cuw2tmgapqpan"]
+
+[ext_resource type="PackedScene" path="res://modeles/objets/colline.glb" id="1"]
+
+[node name="Colline" type="Node3D"]
+
+[node name="Modele" parent="." instance=ExtResource("1")]

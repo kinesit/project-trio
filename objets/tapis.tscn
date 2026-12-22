@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://c5hwq1heyieaj"]
+
+[ext_resource type="PackedScene" path="res://modeles/objets/tapis.glb" id="1"]
+
+[node name="Tapis" type="Node3D"]
+
+[node name="Modele" parent="." instance=ExtResource("1")]

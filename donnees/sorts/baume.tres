@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://35wfr4pewa5f"]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Baume"
+description = "Soigne un allié."
+pa = 3
+cible = 2
+soin = 36
+animation = 14
+couleur = Color(0.4353, 0.8784, 0.5412, 1)

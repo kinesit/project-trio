@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://ddmar2qd3vmvd"]
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(10, 4, 1)
+
+[node name="MurInvisible" type="StaticBody3D"]
+
+[node name="Forme" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("s1")

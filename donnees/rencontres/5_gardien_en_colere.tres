@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Rencontre" format=3 uid="uid://oj0ststd8twt"]
+
+[ext_resource type="Script" path="res://scripts/donnees/rencontre.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/donnees/monstre.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/decors/clairiere.tscn" id="3"]
+[ext_resource type="Resource" path="res://donnees/monstres/champignard.tres" id="4"]
+[ext_resource type="Resource" path="res://donnees/monstres/gros_caillou.tres" id="5"]
+
+[resource]
+script = ExtResource("1")
+nom = "Le gardien en colère"
+monstres = Array[ExtResource("2")]([ExtResource("5"), ExtResource("4")])
+niveau_conseille = 6
+force_pv = 2.1
+force_degats = 1.4
+xp = 380
+decor = ExtResource("3")
