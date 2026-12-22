@@ -1,0 +1,99 @@
+[gd_scene format=3 uid="uid://n2ff8hsq573g"]
+
+[ext_resource type="Script" path="res://scripts/donnees/lieu.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/exploration/carte.gd" id="2"]
+[ext_resource type="Resource" path="res://donnees/lieux/1_cite_blanche.tres" id="3"]
+[ext_resource type="Resource" path="res://donnees/lieux/2_jolievalee.tres" id="4"]
+[ext_resource type="Resource" path="res://donnees/lieux/3_mer_tubuleuse.tres" id="5"]
+[ext_resource type="Resource" path="res://donnees/lieux/4_cimetiere_chafers.tres" id="6"]
+[ext_resource type="Resource" path="res://donnees/lieux/5_montagne_de_glace.tres" id="7"]
+[ext_resource type="Resource" path="res://donnees/lieux/6_mont_celenor.tres" id="8"]
+[ext_resource type="Resource" path="res://donnees/lieux/7_desert_desertique.tres" id="9"]
+
+[sub_resource type="StyleBoxFlat" id="s1"]
+bg_color = Color(0.9137, 0.8353, 0.6431, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(0.5412, 0.3529, 0.2196, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[node name="Carte" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2")
+lieux = Array[ExtResource("1")]([ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9")])
+
+[node name="Fond" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.1725, 0.09412, 0.2196, 1)
+
+[node name="Papier" type="Panel" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = 22.0
+offset_right = -28.0
+offset_bottom = -96.0
+theme_override_styles/panel = SubResource("s1")
+
+[node name="Titre" type="Label" parent="."]
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 60.0
+offset_top = 34.0
+offset_bottom = 90.0
+theme_type_variation = &"Titre"
+theme_override_colors/font_color = Color(0.4196, 0.2471, 0.1647, 1)
+theme_override_font_sizes/font_size = 40
+text = "Le royaume"
+
+[node name="Dessin" type="Control" parent="Papier"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Description" type="Label" parent="."]
+unique_name_in_owner = true
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 36.0
+offset_top = -84.0
+offset_right = -280.0
+offset_bottom = -14.0
+autowrap_mode = 3
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 22
+
+[node name="Reliques" type="Label" parent="."]
+unique_name_in_owner = true
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -270.0
+offset_top = -84.0
+offset_right = -36.0
+offset_bottom = -14.0
+horizontal_alignment = 2
+vertical_alignment = 1
+theme_override_colors/font_color = Color(1, 0.8275, 0.3608, 1)

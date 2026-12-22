@@ -63,7 +63,7 @@ func _placer() -> void:
 	var classes := Partie.classes()
 	for i in classes.size():
 		var c := classes[i]
-		var u := _creer(c.nom, c.modele, PLACES_HEROS[i], roundi(c.pv * p), c.vitesse, p, true)
+		var u := _creer(c.nom, c.modele, PLACES_HEROS[i], roundi(c.pv * Partie.vigueur()), c.vitesse, p, true)
 		u.couleur = c.couleur
 		u.sorts = c.sorts
 	var places: Array = PLACES_MONSTRES[clampi(rencontre.monstres.size(), 1, 4)]
@@ -783,9 +783,13 @@ func _victoire() -> void:
 	await attendre(1.8)
 	var x := roundi(rencontre.xp * (0.6 if Partie.gagnees.has(rencontre.resource_path) else 1.0))
 	var niveaux := Partie.gagner_xp(x)
-	var texte := "+%d XP." % x
+	Partie.pieces += rencontre.pieces
+	var texte := "+%d XP, +%d pièces d'or." % [x, rencontre.pieces]
 	if niveaux:
 		texte += " Ton équipe passe au niveau %d !" % Partie.niveau
+	if rencontre.relique and not Partie.reliques.has(rencontre.relique.resource_path):
+		Partie.reliques[rencontre.relique.resource_path] = true
+		texte += "\n\nRelique trouvée : %s\n%s\n" % [rencontre.relique.nom, rencontre.relique.description]
 	await interface.panneau("Victoire", texte + "\n" + _bilan(), "Continuer")
 	Partie.finir_combat(true)
 

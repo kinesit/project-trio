@@ -12,12 +12,17 @@ func _ready() -> void:
 	%Suite.pressed.connect(_suite)
 	%Fermer.pressed.connect(_fermer_tableau)
 	%Recommencer.pressed.connect(_recommencer)
+	%Boutique.hide()
+	%Potion.pressed.connect(_acheter.bind("potion"))
+	%Plume.pressed.connect(_acheter.bind("plume"))
+	%Quitter.pressed.connect(_fermer_boutique)
 	actualiser()
 
 
 func actualiser() -> void:
-	%Niveau.text = "Niveau %d     %s     Potions : %d     Plumes : %d" % [Partie.niveau,
-		"niveau maximum" if Partie.niveau == Partie.NIVEAU_MAX else "%d / %d XP" % [Partie.xp, Partie.xp_requise()], Partie.potions, Partie.plumes]
+	%Niveau.text = "Niveau %d     %s     Potions : %d     Plumes : %d     Or : %d%s" % [Partie.niveau,
+		"niveau maximum" if Partie.niveau == Partie.NIVEAU_MAX else "%d / %d XP" % [Partie.xp, Partie.xp_requise()], Partie.potions, Partie.plumes, Partie.pieces,
+		"     Reliques : %d" % Partie.reliques.size() if Partie.reliques else ""]
 
 
 func titre(t: String) -> void:
@@ -64,6 +69,8 @@ func _unhandled_input(e: InputEvent) -> void:
 			_suite()
 		elif %Tableau.visible and e.keycode == KEY_ESCAPE:
 			_fermer_tableau()
+		elif %Boutique.visible and e.keycode == KEY_ESCAPE:
+			_fermer_boutique()
 
 
 func tableau(rencontres: Array[Rencontre]) -> void:
@@ -102,3 +109,47 @@ func _recommencer() -> void:
 	Partie.recommencer()
 	_fermer_tableau()
 	actualiser()
+
+
+# ---------- Marchand ----------
+
+var _prix := {}
+
+
+func boutique(nom: String, bonjour: String, prix_potion: int, prix_plume: int) -> void:
+	Zone.actuelle.equipe.bloque = true
+	_prix = {"potion": prix_potion, "plume": prix_plume}
+	%BoutiqueNom.text = nom
+	%BoutiqueTexte.text = bonjour
+	%Boutique.show()
+	_actualiser_boutique()
+	%Quitter.grab_focus()
+
+
+func _actualiser_boutique() -> void:
+	actualiser()
+	%Or.text = "Tu as %d pièces d'or." % Partie.pieces
+	%Potion.text = "Potion, rend 50 PV : %d or (tu en as %d)" % [_prix.potion, Partie.potions]
+	%Plume.text = "Plume, relève un allié : %d or (tu en as %d)" % [_prix.plume, Partie.plumes]
+	%Potion.visible = _prix.potion > 0
+	%Plume.visible = _prix.plume > 0
+	%Potion.disabled = Partie.pieces < _prix.potion
+	%Plume.disabled = Partie.pieces < _prix.plume
+
+
+func _acheter(objet: String) -> void:
+	if Partie.pieces < _prix[objet]:
+		return
+	Partie.pieces -= _prix[objet]
+	if objet == "potion":
+		Partie.potions += 1
+	else:
+		Partie.plumes += 1
+	Partie.sauver()
+	Sons.jouer("soin")
+	_actualiser_boutique()
+
+
+func _fermer_boutique() -> void:
+	%Boutique.hide()
+	Zone.actuelle.equipe.bloque = false

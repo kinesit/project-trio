@@ -12,5 +12,14 @@ extends Resource
 ## Multiplie les dégâts des monstres.
 @export var force_degats := 1.0
 @export var xp := 80
+## Pièces d'or gagnées.
+@export var pieces := 15
+## Donnée à la première victoire.
+@export var relique: Relique
+@export_group("Après la première victoire")
+@export var orateur := ""
+## Une ligne = une bulle, affichée au retour dans la zone.
+@export_multiline var dialogue := ""
+@export_group("")
 ## Le lieu affiché derrière le combat.
 @export var decor: PackedScene

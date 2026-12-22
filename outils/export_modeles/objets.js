@@ -35,6 +35,51 @@ function banniere(p, c) {
   add(p, "ball", "#e8b95a", [0, 1, .04], [.2, .2, .03], [0, 0, 0], .012);
 }
 
+const PIERRE = "#aaa2a6", PIERRE_CLAIRE = "#c4bcbc", CREPI = "#f3e6cc", BLEU = "#3f5fc0";
+const prisme = (l, h, prof) => { const s = new THREE.Shape(); s.moveTo(-l / 2, 0); s.lineTo(l / 2, 0); s.lineTo(0, h); s.closePath(); return new THREE.ExtrudeGeometry(s, { depth: prof, bevelEnabled: false }).translate(0, 0, -prof / 2); };
+// Toit à deux pentes, pignons vers +Z et -Z. l : largeur, h : hauteur, prof : profondeur, bord : débord.
+function toit(p, y, l, h, prof, c, bord = .5) {
+  const a = Math.atan2(h, l / 2), long = Math.hypot(l / 2, h) + bord, sombre = new THREE.Color(c).multiplyScalar(.8).getStyle();
+  add(p, prisme(l, h, prof), CREPI, [0, y, 0], 1, [0, 0, 0], .02);
+  for (const k of [-1, 1]) {
+    const q = grp(p, 0, y + h, 0); q.rotation.z = -a * k;
+    add(q, "box", c, [long / 2 * k, .1, 0], [long, .22, prof + bord * 2], [0, 0, 0], .035);
+    for (let r = 1; r < 5; r++) add(q, "box", sombre, [long * r / 5 * k, .215, 0], [.05, .03, prof + bord * 2], [0, 0, 0], 0);
+    for (let r = 0; r < 5; r++) for (let j = 0; j < 5; j++) add(q, "box", sombre, [long * (r + .5) / 5 * k, .215, (j - 2 + (r % 2 ? .5 : 0)) * (prof + bord) / 5.2], [long / 5, .03, .05], [0, 0, 0], 0);
+    for (const z of [-1, 1]) add(q, "box", BOIS, [long / 2 * k, -.08, z * (prof / 2 + bord - .06)], [long, .2, .14], [0, 0, 0], .02);
+  }
+  add(p, "cyl", c, [0, y + h + .16, 0], [.16, prof + bord * 2 + .1, .16], [Math.PI / 2, 0, 0], .025);
+}
+function fenetre(p, x, y, z, ry = 0, s = 1, lum) { const f = grp(p, x, y, z); f.rotation.y = ry; f.scale.setScalar(s); add(f, "box", BOIS, [0, 0, 0], [.9, 1, .14], [0, 0, 0], .02); add(f, "box", glow(lum ? "#ffd98a" : "#3f74b8"), [0, 0, .04], [.68, .78, .12], [0, 0, 0], 0); add(f, "box", BOIS, [0, 0, .1], [.07, .78, .06], [0, 0, 0], 0); add(f, "box", BOIS, [0, 0, .1], [.68, .07, .06], [0, 0, 0], 0); }
+function porteArc(p, x, z, l = 1.3, h = 1.7, c = PIERRE_CLAIRE, y = 0) {
+  add(p, "box", c, [x, y + h / 2, z], [l + .4, h, .3], [0, 0, 0], .02); add(p, "cyl", c, [x, y + h, z], [l / 2 + .2, .3, l / 2 + .2], [Math.PI / 2, 0, 0], .02);
+  add(p, "box", "#8a5230", [x, y + h / 2, z + .06], [l, h, .3], [0, 0, 0], .012); add(p, "cyl", "#8a5230", [x, y + h, z + .06], [l / 2, .3, l / 2], [Math.PI / 2, 0, 0], .012);
+  for (const k of [-.25, 0, .25]) add(p, "box", BOIS_SOMBRE, [x + k * l, y + h / 2 + .1, z + .215], [.03, h + .3, .01], [0, 0, 0], 0); add(p, "ball", OR, [x + l * .34, y + h * .55, z + .24], .06, [0, 0, 0], .01);
+}
+// Maison à colombages, porte vers +Z. enseigne : fonction qui dessine le symbole.
+function chaumiere(p, l, prof, enseigne) {
+  add(p, "box", PIERRE, [0, .35, 0], [l + .25, .7, prof + .25], [0, 0, 0], .035); add(p, "box", CREPI, [0, 1.6, 0], [l, 2.5, prof], [0, 0, 0], .03);
+  for (let i = 0; i < 6; i++) { add(p, "box", i % 2 ? PIERRE_CLAIRE : "#938b92", [-l / 2 + (i + .5) * l / 6, .3 + (i % 3) * .14, prof / 2 + .13], [.55, .24, .06], [0, 0, 0], .01); add(p, "box", i % 2 ? PIERRE_CLAIRE : "#938b92", [l / 2 + .13, .3 + (i % 3) * .14, -prof / 2 + (i + .5) * prof / 6], [.06, .24, .5], [0, 0, 0], .01); }
+  for (const x of [-1, 1]) for (const z of [-1, 1]) add(p, "box", BOIS, [x * l / 2, 1.8, z * prof / 2], [.32, 2.4, .32], [0, 0, 0], .025);
+  add(p, "box", BOIS, [0, 2.95, 0], [l + .5, .32, prof + .5], [0, 0, 0], .03); add(p, "box", CREPI, [0, 3.5, 0], [l + .3, .8, prof + .3], [0, 0, 0], .02); add(p, "box", BOIS, [0, 3.95, 0], [l + .42, .24, prof + .42], [0, 0, 0], .025);
+  for (let i = 0; i < 5; i++) { const x = (i - 2) * (l + .1) / 4; for (const z of [-1, 1]) add(p, "box", BOIS, [x, 3.45, z * (prof / 2 + .17)], [.2, .8, .1], [0, 0, 0], .012); }
+  const h = l * .62; toit(p, 4.05, l + .5, h, prof + .3, "#d2553c", .55);
+  for (const z of [1, -1]) { add(p, "box", BOIS, [0, 4.05 + h * .42, z * (prof / 2 + .2)], [.2, h * .8, .1], [0, 0, 0], .012); add(p, "box", BOIS, [0, 4.05 + h * .36, z * (prof / 2 + .2)], [l * .62, .2, .1], [0, 0, 0], .012); }
+  fenetre(p, 0, 4.75, prof / 2 + .24, 0, .95); fenetre(p, -l * .27, 1.75, prof / 2 + .06, 0, 1, 1); for (const k of [-1, 1]) for (const z of [-prof * .24, prof * .24]) fenetre(p, k * (l / 2 + .04), 1.8, z, k * Math.PI / 2, 1);
+  porteArc(p, l * .22, prof / 2 + .06); add(p, "box", PIERRE_CLAIRE, [l * .22, .08, prof / 2 + .6], [1.9, .18, 1], [0, 0, 0], .02);
+  add(p, "box", PIERRE, [l * .24, 5.6 + h * .4, -prof * .2], [.9, 3, .9], [0, 0, 0], .03); add(p, "box", PIERRE_CLAIRE, [l * .24, 7.1 + h * .4, -prof * .2], [1.15, .3, 1.15], [0, 0, 0], .03);
+  // Lucarne
+  const u = grp(p, -l * .3, 4.05 + h * .42, prof * .12); u.rotation.y = -Math.PI / 2; add(u, "box", CREPI, [0, .15, .2], [1.2, 1.1, 1.3], [0, 0, 0], .02); toit(u, .7, 1.3, .7, 1.4, "#d2553c", .2); fenetre(u, 0, .2, .88, 0, .75);
+  if (enseigne) { const e = grp(p, l * .22 - 1.6, 2.5, prof / 2 + .75); add(e, "box", BOIS_SOMBRE, [0, .72, -.3], [.1, .1, 1.1], [0, 0, 0], .015); add(e, "box", "#8a5230", [0, 0, 0], [1.05, .95, .12], [0, 0, 0], .025); add(e, "cone", "#8a5230", [0, -.62, 0], [.74, .34, .085], [Math.PI, Math.PI / 4, 0], .02); add(e, "box", BOIS, [0, 0, .04], [.86, .78, .1], [0, 0, 0], .01); enseigne(e); }
+}
+const lys = (p, x, y, z, s) => { const g = grp(p, x, y, z); g.scale.setScalar(s); add(g, "ball", "#f6ecd0", [0, .12, 0], [.1, .34, .04], [0, 0, 0], 0); for (const k of [-1, 1]) add(g, "ball", "#f6ecd0", [.19 * k, .04, 0], [.08, .24, .04], [0, 0, -.5 * k], 0); add(g, "box", "#f6ecd0", [0, -.12, .02], [.4, .07, .05], [0, 0, 0], 0); add(g, "cone", "#f6ecd0", [0, -.27, 0], [.13, .26, .04], [0, 0, 0], 0); };
+const etendard = (p, x, y, z, l, h) => { add(p, "box", OR, [x, y, z], [l + .1, h, .05], [0, 0, 0], .015); add(p, "box", BLEU, [x, y + .03, z + .01], [l, h - .06, .06], [0, 0, 0], 0); add(p, "cone", BLEU, [x, y - h / 2 - l * .22, z], [l * .7, l * .45, .04], [Math.PI, Math.PI / 4, 0], .015); lys(p, x, y, z + .06, l * 1.05); };
+function etal(p, c) {
+  for (const x of [-1.7, 1.7]) for (const z of [-.8, .8]) add(p, "box", BOIS, [x, 1.2 + (z < 0 ? .25 : 0), z], [.16, 2.4 + (z < 0 ? .5 : 0), .16], [0, 0, 0], .02);
+  add(p, "box", BOIS_CLAIR, [0, .85, .35], [3.7, .16, 1.2], [0, 0, 0], .025); add(p, "box", "#8a5230", [0, .4, .35], [3.4, .75, .95], [0, 0, 0], .02);
+  const q = grp(p, 0, 2.65, .1); q.rotation.x = .26; for (let i = 0; i < 8; i++) { const x = (i - 3.5) * .52; add(q, "box", i % 2 ? "#fff4e4" : c, [x, 0, 0], [.52, .1, 2.6], [0, 0, 0], .02); add(q, "cyl", i % 2 ? "#fff4e4" : c, [x, -.14, 1.3], [.26, .08, .26], [Math.PI / 2, 0, 0], .015); }
+  for (const [x, y, z, s, k] of [[-1.3, 1.08, .5, .17, "#d8632e"], [-.95, 1.06, .35, .15, "#e8a13a"], [-1.15, 1.05, .15, .15, "#c93a34"], [-.2, 1.1, .4, .2, "#b9794a"], [.3, 1.08, .5, .17, "#8fae3a"], [.62, 1.06, .3, .15, "#c93a34"], [1.2, 1.1, .4, .2, "#d8632e"]]) add(p, "ball", k, [x, y, z], [s, s * .9, s], [0, 0, 0], .014);
+}
 const OBJETS = {
   arbre_vert: p => arbre(p, "#4f9a4a", "#3f8446"),
   arbre_orange: p => arbre(p, "#e8793a", "#d65f34"),
@@ -159,4 +204,107 @@ const OBJETS = {
   },
   sol_herbe: p => add(p, new THREE.PlaneGeometry(20, 20), "#7fb24d", [0, 0, 0], 1, [-Math.PI / 2, 0, 0], 0),
   chemin: p => add(p, new THREE.CircleGeometry(1, 40), "#d9ad6c", [0, .015, 0], [2.4, 2.4, 1], [-Math.PI / 2, 0, 0], 0),
+  // La cité blanche, d'après l'image de rayken33100-source
+  maison_rouge: p => chaumiere(p, 5, 4.6),
+  boutique: p => chaumiere(p, 6.4, 5.4, e => { add(e, "box", "#e8ebf2", [.06, .08, .11], [.1, .62, .05], [0, 0, -.6], .01); add(e, "box", "#e8ebf2", [-.14, -.2, .11], [.34, .08, .06], [0, 0, -.6], .01); add(e, "box", "#c4a05a", [-.22, -.3, .11], [.08, .2, .05], [0, 0, -.6], .01); }),
+  auberge: p => chaumiere(p, 5.8, 5, e => { add(e, arcG(.24, .075, Math.PI * 1.25), "#ffd35c", [0, 0, .1], [1, 1, .6], [0, 0, 2.2], .01); add(e, "ball", "#ffd35c", [.08, .05, .1], [.05, .05, .03], [0, 0, 0], 0); }),
+  eglise: p => {
+    add(p, "box", PIERRE, [0, .35, 0], [7.2, .7, 10.2], [0, 0, 0], .04); add(p, "box", CREPI, [0, 2.7, 0], [6.8, 4.2, 9.8], [0, 0, 0], .035);
+    for (const x of [-3.45, 3.45]) for (const z of [-4.9, -1.6, 1.6, 4.9]) add(p, "box", PIERRE_CLAIRE, [x, 2.2, z], [.5, 3.6, .55], [0, 0, 0], .025);
+    toit(p, 4.8, 7.2, 4.2, 9.8, "#3f5a9c", .7);
+    for (let i = 0; i < 4; i++) add(p, "box", i % 2 ? PIERRE : PIERRE_CLAIRE, [0, .62 - i * .17, 5.4 + i * .5], [3.6 + i * .5, .18, .6 + (i ? 0 : .5)], [0, 0, 0], .02);
+    porteArc(p, 0, 4.98, 1.7, 1.9, PIERRE_CLAIRE, .7); etendard(p, 0, 6.2, 5.02, 1.15, 2.1); for (const x of [-2.35, 2.35]) { etendard(p, x, 3.1, 5.02, .7, 1.4); add(p, "box", BOIS, [x, 4, 5.05], [1.1, .16, .2], [0, 0, 0], .015); }
+    for (const k of [-1, 1]) for (const z of [-3.2, 0, 3.2]) fenetre(p, k * 3.42, 2.7, z, k * Math.PI / 2, 1.2, 1);
+    const c = grp(p, 0, 7.6, 1.6); add(c, "box", CREPI, [0, .9, 0], [2.3, 3, 2.3], [0, 0, 0], .035); add(c, "box", PIERRE_CLAIRE, [0, 2.45, 0], [2.6, .25, 2.6], [0, 0, 0], .03); for (const x of [-1, 1]) for (const z of [-1, 1]) add(c, "box", CREPI, [x, 3.4, z], [.42, 1.8, .42], [0, 0, 0], .025); add(c, "box", PIERRE_CLAIRE, [0, 4.4, 0], [2.6, .25, 2.6], [0, 0, 0], .03);
+    add(c, "cone", "#4a5fae", [0, 6.6, 0], [2.25, 4.3, 2.25], [0, 0, 0], .045); add(c, "cyl", OR, [0, 9.1, 0], [.05, .9, .05], [0, 0, 0], .015); add(c, "ball", OR, [0, 9.6, 0], .12, [0, 0, 0], .015); add(c, lathe([[.01, .5], [.2, .48], [.3, .1], [.44, -.12], [.4, -.16], [.01, -.14]]), OR, [0, 3.45, 0], 1.1, [0, 0, 0], .02);
+  },
+  fontaine: p => {
+    add(p, "cyl", PIERRE, [0, .15, 0], [2.7, .3, 2.7], [0, 0, 0], .035); add(p, lathe([[1.95, .1], [2.5, .1], [2.5, .8], [1.95, .8], [1.95, .1]]), PIERRE_CLAIRE, [0, 0, 0], 1, [0, 0, 0], .035);
+    for (let i = 0; i < 14; i++) add(p, "box", i % 2 ? "#938b92" : "#b8b0b2", [Math.cos(i * .449) * 2.47, .32 + (i % 2) * .22, Math.sin(i * .449) * 2.47], [.2, .3, .8], [0, -i * .449, 0], .012);
+    add(p, "cyl", glow("#4fc3ee"), [0, .6, 0], [2, .1, 2], [0, 0, 0], 0); add(p, "ring", glow("#c9f3ff"), [0, .65, 0], [1.3, 1.3, .2], [Math.PI / 2, 0, 0], 0);
+    add(p, lathe([[.01, .3], [.55, .3], [.36, .9], [.34, 1.5], [1.25, 1.85], [1.3, 2.1], [.01, 2.1]]), PIERRE_CLAIRE, [0, 0, 0], 1, [0, 0, 0], .03); add(p, "cyl", glow("#6fd4f6"), [0, 2.11, 0], [1.14, .04, 1.14], [0, 0, 0], 0);
+    add(p, lathe([[.01, 2], [.34, 2], [.2, 2.4], [.24, 3], [.5, 3.15], [.48, 3.3], [.2, 3.4], [.01, 3.8]]), PIERRE, [0, 0, 0], 1, [0, 0, 0], .025);
+    for (let i = 0; i < 8; i++) { const a = i * .785; add(p, "cyl", glow(i % 2 ? "#a9e8fb" : "#6fd4f6"), [Math.cos(a) * 1.3, 1.3, Math.sin(a) * 1.3], [.1, 1.5, .1], [0, 0, 0], 0); add(p, "cyl", glow("#a9e8fb"), [Math.cos(a) * .5, 2.65, Math.sin(a) * .5], [.07, 1.1, .07], [0, 0, 0], 0); add(p, "ball", glow("#ffffff"), [Math.cos(a) * 1.3, .66, Math.sin(a) * 1.3], [.2, .06, .2], [0, 0, 0], 0); }
+  },
+  etal_bleu: p => etal(p, "#3f6fd0"), etal_rouge: p => etal(p, "#e0483c"),
+  caisse: p => { add(p, "box", "#a0643c", [0, .4, 0], [.8, .8, .8], [0, 0, 0], .025); for (const y of [.08, .72]) add(p, "box", BOIS, [0, y, 0], [.88, .14, .88], [0, 0, 0], .015); for (const x of [-.4, .4]) for (const z of [-.4, .4]) add(p, "box", BOIS, [x, .4, z], [.12, .8, .12], [0, 0, 0], .012); },
+  mat_banniere: p => { add(p, "box", BOIS, [0, 2, 0], [.2, 4, .2], [0, 0, 0], .025); add(p, "box", BOIS, [.5, 3.75, 0], [1.7, .16, .16], [0, 0, 0], .02); etendard(p, .85, 2.75, 0, .85, 1.7); },
+  dalles: p => [[0, 0, .8, .55], [1.5, .3, .6, .5], [-1.4, .5, .65, .45], [.5, 1.3, .7, .5], [-.8, -1.2, .6, .5], [1, -1.3, .75, .5], [-1.8, -.8, .45, .4], [-1, 1.7, .5, .4], [2.1, 1.3, .4, .35]].forEach(([x, z, a, b], i) => add(p, "cyl", i % 3 ? "#cfb896" : "#c2ae98", [x, .02, z], [a, .05, b], [0, i * .7, 0], .012)),
+  arbre_rond: p => {
+    add(p, "cyl", "#7a4630", [0, 1.1, 0], [.32, 2.4, .32], [0, 0, .04], .03);
+    for (const [x, y, z, r, c] of [[0, 3.5, 0, 1.6, "#6fbb3e"], [-1.2, 2.9, .3, 1.05, "#5cab38"], [1.25, 3, .2, 1.1, "#62b03a"], [.4, 4.5, .1, 1.05, "#86cc4a"], [-.6, 4.2, .5, .9, "#7cc544"], [.3, 2.8, .95, .85, "#7cc544"]]) add(p, "ball", c, [x, y, z], [r, r * .85, r], [0, 0, 0], .035);
+  },
+  chateau: p => {
+    const tour = (x, z, r, h) => { add(p, "cyl", "#dcd3dc", [x, h / 2, z], [r, h, r], [0, 0, 0], .05); add(p, "cyl", "#c4b9c8", [x, h, z], [r * 1.18, r * .5, r * 1.18], [0, 0, 0], .05); add(p, "cone", "#5f7ac4", [x, h + r * 1.7, z], [r * 1.35, r * 3, r * 1.35], [0, 0, 0], .05); add(p, "box", "#6a7ab0", [x, h * .7, z + r], [r * .3, r * .6, .1], [0, 0, 0], 0); };
+    add(p, "box", "#d4cad6", [0, 1.6, 0], [10, 3.2, 5], [0, 0, 0], .05); for (let i = 0; i < 9; i++) add(p, "box", "#d4cad6", [(i - 4) * 1.15, 3.4, 2.4], [.6, .6, .3], [0, 0, 0], .03);
+    tour(-5, 2, 1, 4.6); tour(5, 2, 1, 4.6); tour(-2.6, 0, 1.1, 6.4); tour(2.6, 0, 1.1, 6.4); tour(0, -.6, 1.5, 8.6); porteArc(p, 0, 2.5, 1.5, 1.4);
+  },
+  nuage: p => { for (const [x, y, r] of [[0, 0, 1.5], [-1.7, -.3, 1.05], [1.8, -.25, 1.15], [.8, .75, 1.05], [-.8, .55, .95], [3, -.5, .7], [-2.8, -.55, .65]]) add(p, "ball", glow("#ffffff"), [x, y, 0], [r, r * .75, r * .5], [0, 0, 0], 0); },
+  // Campagne
+  moulin: p => {
+    add(p, lathe([[.01, 0], [2.1, 0], [1.9, .5], [1.45, 4.6], [.01, 4.6]]), "#f3ead6", [0, 0, 0], 1, [0, 0, 0], .05);
+    add(p, "cyl", "#8a8292", [0, .25, 0], [2.2, .5, 2.2], [0, 0, 0], .04);
+    add(p, "cone", "#c4513c", [0, 5.5, 0], [1.9, 1.9, 1.9], [0, 0, 0], .05);
+    add(p, "box", BOIS_SOMBRE, [0, 1.35, 1.78], [1.1, 1.9, .3], [-.09, 0, 0], .02); add(p, "box", "#8a5230", [0, 1.3, 1.84], [.86, 1.7, .3], [-.09, 0, 0], .012);
+    add(p, "box", glow("#ffd98a"), [0, 3.2, 1.55], [.6, .7, .2], [-.09, 0, 0], .03);
+    const a = grp(p, 0, 4.35, 1.95); a.name = "ailes";
+    add(a, "cyl", BOIS_SOMBRE, [0, 0, -.2], [.16, .8, .16], [Math.PI / 2, 0, 0], .02);
+    for (let i = 0; i < 4; i++) { const b = grp(a); b.rotation.z = i * Math.PI / 2 + .4; add(b, "box", BOIS, [0, 1.7, 0], [.12, 3.4, .1], [0, 0, 0], .02); add(b, "box", "#fff4df", [.42, 2, 0], [.72, 2.5, .04], [0, 0, 0], .02); for (const y of [1.1, 1.7, 2.3, 2.9]) add(b, "box", BOIS, [.42, y, .03], [.74, .06, .05], [0, 0, 0], 0); }
+  },
+  botte_de_foin: p => {
+    add(p, "cyl", "#e8c25a", [0, .7, 0], [.7, 1.2, .7], [0, 0, Math.PI / 2], .03);
+    for (const x of [-.3, .3]) add(p, "cyl", "#a8763a", [x, .7, 0], [.715, .07, .715], [0, 0, Math.PI / 2], .01);
+    for (const k of [-1, 1]) for (const r of [.5, .3, .1]) add(p, "ring", "#c99a3c", [.605 * k, .7, 0], [r, r, .15], [0, Math.PI / 2, 0], 0);
+  },
+  eau: p => { add(p, new THREE.PlaneGeometry(10, 10), "#4fb3dc", [0, .02, 0], 1, [-Math.PI / 2, 0, 0], 0); for (const [x, z, l] of [[-3, -2, 1.6], [1, -3.4, 1.1], [2.6, .4, 1.8], [-1.6, 1.6, 1.2], [.6, 3.4, 1.5], [-3.8, 4, .9]]) add(p, "box", glow("#c9f0fb"), [x, .03, z], [l, .01, .09], [0, 0, 0], 0); },
+  pont: p => {
+    for (let i = 0; i < 9; i++) { const x = (i - 4) * .75; add(p, "box", i % 2 ? "#a0643c" : "#8f5836", [x, .2, 0], [.7, .14, 2.8], [0, 0, 0], .02); }
+    for (const z of [-1.35, 1.35]) { for (const x of [-3, -1, 1, 3]) add(p, "box", BOIS, [x, .7, z], [.16, 1.1, .16], [0, 0, 0], .02); add(p, "box", BOIS, [0, 1.2, z], [6.6, .14, .14], [0, 0, 0], .02); }
+  },
+  tente: p => {
+    const f = new THREE.Shape(); f.moveTo(-1.6, 0); f.lineTo(-.55, 0); f.lineTo(0, 1.7); f.lineTo(.55, 0); f.lineTo(1.6, 0); f.lineTo(0, 2.3); f.closePath();
+    add(p, new THREE.ExtrudeGeometry(f, { depth: .12, bevelEnabled: false }), "#8e2a34", [0, 0, 1.3], 1, [0, 0, 0], .03);
+    for (const k of [-1, 1]) add(p, "box", "#a8322c", [.8 * k, 1.15, 0], [.1, 2.82, 2.7], [0, 0, .608 * k], .03);
+    add(p, "box", "#5c1420", [0, .9, -1.3], [1.7, 1.8, .08], [0, 0, 0], 0); add(p, "box", "#241420", [0, .02, 0], [2.6, .03, 2.5], [0, 0, 0], 0);
+    for (const z of [-1.4, 1.45]) add(p, "cyl", BOIS_SOMBRE, [0, 1.3, z], [.06, 2.7, .06], [0, 0, 0], .015);
+  },
+  drapeau_bandit: p => {
+    add(p, "cyl", BOIS_SOMBRE, [0, 1.7, 0], [.07, 3.4, .07], [0, 0, 0], .02); add(p, "box", "#241c2a", [.72, 2.75, 0], [1.3, .95, .05], [0, 0, 0], .025);
+    add(p, "ball", "#f3ead6", [.72, 2.82, .03], [.24, .22, .04], [0, 0, 0], 0); add(p, "box", "#f3ead6", [.72, 2.6, .03], [.22, .14, .05], [0, 0, 0], 0); for (const k of [-1, 1]) { add(p, "ball", "#241c2a", [.72 + .09 * k, 2.82, .07], [.06, .065, .02], [0, 0, 0], 0); add(p, "box", "#d2203a", [.72, 2.72, .02], [1, .07, .05], [0, 0, .5 * k], 0); }
+  },
+};
+
+/* ---------- Habitants et bandits : même corps que les héros ---------- */
+Object.assign(LOOK, {
+  fermier: { skin: "#e8b08a", iris: "#4a6a2a", hair: "#c98a3a", brow: "#8a5a20", pants: "#4a6a9a", shirt: "#d9c7a4" },
+  villageoise: { skin: "#f2c8a8", iris: "#3a6a8a", hair: "#7a3a24", brow: "#5a2a18", pants: "#5a4a6a", shirt: "#f3ead6" },
+  bandit: { skin: "#d9a07a", iris: "#6a2a1a", hair: "#2a2430", brow: "#1a1420", pants: "#3a3038", shirt: "#5a4a3a" },
+});
+function chapeau_paille(r) {
+  add(r.head, lathe([[.01, 0], [.42, -.03], [.42, .01], [.22, .05], [.2, .2], [.01, .24]]), "#e8c25a", [0, .32, -.02], 1, [-.12, 0, .04], .014);
+  add(r.head, "cyl", "#a8322c", [0, .39, -.03], [.222, .05, .222], [-.12, 0, .04], .008);
+}
+const GENS = {
+  fermier: () => { const r = body("fermier", { tete: { id: "chapeau" } }); chapeau_paille(r); boots(r, "#6b4128", "#8d6a48"); belt(r, "#6b4128", OR); for (const k of [-1, 1]) add(r.torso, "box", "#4a6a9a", [.1 * k, .4, .17], [.05, .6, .03], [-.05, 0, 0], .008); return r; },
+  villageoise: () => { const r = body("villageoise", {}); boots(r, "#5a3a26", "#8d6a48"); shell(r.torso, [[.5, -.72], [.38, -.35], [.225, .08], [.268, .4], [.25, .6], [.13, .73]], .02, "#3f7a9a", "#28506a"); belt(r, "#f3ead6", OR); return r; },
+  bandit: () => { const r = body("bandit", {}); boots(r, "#2a2430", "#5a4a3a"); vest(r, "#4a3a34", "#2a2020"); band(r, "#a8322c"); mask(r, "#a8322c"); wraps(r, "#8a7a6a"); r.weapon = sword(r.foreR, 1); return r; },
+  chef_bandit: () => {
+    const r = body("bandit", {}); boots(r, "#2a2430", OR); vest(r, "#7a2028", "#3a1014"); neck(r, "#8a7a6a"); band(r, "#241c2a"); mask(r, "#241c2a"); cuffs(r, OR);
+    for (const k of [-1, 1]) { add(r.torso, "ball", "#6a6474", [.3 * k, .62, 0], [.17, .13, .17], [0, 0, 0], .014); for (const a of [-.5, 0, .5]) add(r.torso, "cone", "#e8ebf2", [.36 * k + a * .12 * k, .76, a * .18], [.035, .16, .035], [0, 0, -.5 * k], .008); }
+    const m = grp(r.foreR, 0, -.38, .03); m.rotation.x = -.9; add(m, "cyl", BOIS_SOMBRE, [0, -.3, 0], [.035, 1, .035], [0, 0, 0], .01); add(m, "cyl", FER, [0, -.95, 0], [.17, .5, .17], [0, 0, 0], .016); for (let i = 0; i < 6; i++) add(m, "cone", "#e8ebf2", [Math.sin(i * 1.05) * .2, -.85 - (i % 2) * .2, Math.cos(i * 1.05) * .2], [.04, .13, .04], [Math.PI / 2, 0, 0], .006); return r;
+  },
+};
+/* ---------- Monstres de la prairie ---------- */
+const BETES = {
+  boulherbe() {
+    const root = new THREE.Group(), b = grp(root, 0, .62, 0), r = { root, body: b, torso: b }; add(b, "ball", "#7cc04a", [0, 0, 0], [.72, .64, .68], [0, 0, 0], .025); add(b, "ball", "#d9efb0", [0, -.14, .32], [.46, .4, .4], [0, 0, 0], 0);
+    eyes(b, .1, .6, .2, .11); add(b, "ball", "#7a2a3a", [0, -.18, .7], [.14, .09, .05], [0, 0, 0], .012); for (const k of [-1, 1]) { add(b, "box", "#2f6a24", [.2 * k, .32, .6], [.2, .05, .06], [0, 0, -.35 * k], 0); add(b, "ball", "#ff9ab0", [.4 * k, -.06, .55], [.09, .06, .04], [0, 0, 0], 0); add(b, "ball", "#5a9a3c", [.28 * k, -.55, .12], [.2, .11, .26], [0, 0, 0], .018); }
+    r.head = grp(b, 0, .5, 0); for (const [a, l] of [[-.9, .4], [-.45, .55], [0, .68], [.45, .55], [.9, .4]]) add(r.head, "cone", a ? "#5f9a3e" : "#6fae44", [Math.sin(a) * .28, .12 + Math.cos(a) * l * .4, 0], [.1, l, .07], [0, 0, -a], .014); add(r.head, "ball", "#ffd23f", [.26, .3, .22], .08, [0, 0, 0], .01); for (let i = 0; i < 5; i++) add(r.head, "ball", "#fff6df", [.26 + Math.cos(i * 1.26) * .12, .3 + Math.sin(i * 1.26) * .12, .2], .065, [0, 0, 0], .01);
+    r.armL = grp(b, .62, -.02, .15); r.armR = grp(b, -.62, -.02, .15); for (const [a, k] of [[r.armL, 1], [r.armR, -1]]) add(a, "cone", "#6fae44", [.14 * k, -.1, .05], [.13, .42, .07], [0, 0, (Math.PI + .7) * k], .014); r.h = 1.6; return r;
+  },
+  bourdon() {
+    const root = new THREE.Group(), b = grp(root, 0, 1.15, 0), r = { root, body: b, torso: b }; add(b, "ball", "#ffc936", [0, 0, 0], [.5, .47, .6], [0, 0, 0], .024); for (const z of [-.12, -.36]) add(b, "ball", "#2b2433", [0, 0, z], [.515 - Math.abs(z) * .22, .485 - Math.abs(z) * .22, .09], [0, 0, 0], 0);
+    add(b, "cone", "#2b2433", [0, -.02, -.72], [.09, .34, .09], [-Math.PI / 2, 0, 0], .014); eyes(b, .1, .5, .17, .12, "#3a1030"); for (const k of [-1, 1]) { add(b, "box", "#2b2433", [.17 * k, .32, .48], [.17, .045, .05], [0, 0, -.4 * k], 0); add(b, "cyl", "#2b2433", [.13 * k, .55, .3], [.02, .3, .02], [.4, 0, -.35 * k], 0); add(b, "ball", "#2b2433", [.19 * k, .69, .37], .055, [0, 0, 0], .01); }
+    r.head = grp(b, 0, 0, 0); r.armL = grp(b, .3, .34, -.05); r.armR = grp(b, -.3, .34, -.05); for (const [a, k] of [[r.armL, 1], [r.armR, -1]]) { add(a, "ball", "#dff4ff", [.4 * k, .16, 0], [.46, .05, .26], [0, 0, .35 * k], .018); add(a, "ball", "#dff4ff", [.3 * k, .02, -.26], [.32, .045, .18], [0, .4 * k, .2 * k], .018); } r.h = 1.95; return r;
+  },
 };

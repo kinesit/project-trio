@@ -260,7 +260,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -5.7)
 nom = "Le tavernier"
 rayon = 3.4
 texte = "Bienvenue au Croissant, vous trois !
-On raconte qu'un trésor dort quelque part dans le royaume. Mais la forêt, derrière cette porte, n'est plus sûre.
+Hak et ses bandits cherchent les reliques légendaires. On les a vus dans la prairie de JolieValée.
 Les Champignards tapent fort mais lentement. Regarde leur élan, et pare au dernier moment.
 Reviens te reposer ici quand tu veux : je te donnerai des potions."
 
@@ -268,7 +268,8 @@ Reviens te reposer ici quand tu veux : je te donnerai des potions."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -7.3)
 rencontres = Array[ExtResource("22")]([ExtResource("17"), ExtResource("18"), ExtResource("19"), ExtResource("20"), ExtResource("21")])
 
-[node name="PorteForet" parent="Murs" instance=ExtResource("24")]
+[node name="PorteVillage" parent="Murs" instance=ExtResource("24")]
 transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 0, 0, 7.75)
-invite = "Partir en forêt"
-destination = "res://scenes/zones/foret.tscn"
+invite = "Sortir au village"
+destination = "res://scenes/zones/cite_blanche.tscn"
+arrivee = "DevantTaverne"

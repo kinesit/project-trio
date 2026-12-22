@@ -2,7 +2,7 @@
 
 RPG 3D coopératif au tour par tour, dans un style cartoon, pour trois joueurs. Fait avec [Godot 4.8](https://godotengine.org).
 
-**Où on en est :** on se promène dans la taverne et dans une forêt, on touche des monstres, et le combat se lance (parade, esquive, combos, niveaux, sauvegarde). Il manque encore l'équipement, le choix des sorts et le jeu en ligne : une seule personne dirige les trois héros. L'ancienne version pour navigateur est gardée dans `version-web/`.
+**Où on en est :** l'aventure commence à La cité blanche, le village. On y trouve la taverne, une marchande et la sortie vers la carte du monde. La première des six zones, la prairie de JolieValée, se joue jusqu'à son chef et sa relique ; une forêt sert de détour. Les cinq autres zones sont sur la carte, marquées « à venir ». Il manque encore l'équipement, le choix des sorts et le jeu en ligne : une seule personne dirige les trois héros. L'ancienne version pour navigateur est gardée dans `version-web/`.
 
 ## Installer et lancer sur Windows
 
@@ -47,8 +47,10 @@ Certains objets se règlent dans l'**Inspecteur**, à droite, une fois sélectio
 | `coffre` | Le nombre de **Potions** et de **Plumes** |
 | `mur_invisible` | À poser au bord de la zone, pour qu'on n'en sorte pas |
 | `Depart` | L'endroit où l'équipe apparaît |
+| `marchande` | Ce qu'elle dit et le prix de ses potions et de ses plumes |
+| La zone elle-même (tout en haut de la liste) | **Histoire** : le texte raconté à la première visite |
 
-Pour relier ta zone au reste, pose un `passage` dans la forêt et choisis ta zone comme destination.
+Pour relier ta zone au reste, ouvre la fiche d'un lieu dans `donnees/lieux/` et choisis ta zone dans **Scene** : elle devient visitable depuis la carte du monde. **Condition** est le combat à gagner avant de pouvoir y aller ; laisse vide pour l'ouvrir tout de suite. Tu peux aussi poser un `passage` dans une zone voisine et choisir la tienne comme destination.
 
 ## Changer les personnages, les sorts et les monstres
 
@@ -59,7 +61,9 @@ Double-clique sur une fiche du dossier `donnees/` : elle s'ouvre dans l'Inspecte
 | Les points de vie, la vitesse et les 4 sorts d'une classe | `donnees/classes/` |
 | Le coût, les dégâts, l'effet et l'animation d'un sort | `donnees/sorts/` (18 sorts, 12 utilisés) |
 | Les monstres, leurs attaques et leur rythme | `donnees/monstres/` |
-| Les combats, leur difficulté et l'expérience gagnée | `donnees/rencontres/` |
+| Les combats, leur difficulté, l'expérience et l'or gagnés, la relique et le dialogue d'après | `donnees/rencontres/` |
+| Les reliques et leur pouvoir | `donnees/reliques/` |
+| Les lieux de la carte du monde | `donnees/lieux/` |
 | Les bruitages | `sons/` : remplace un fichier `.wav` par un autre du même nom |
 
 Pour en créer un nouveau, duplique une fiche existante. Les règles du combat sont dans `scripts/combat/combat.gd`, les poses des héros dans `scripts/poses.gd` et les couleurs des menus dans `interface/theme.tres`.

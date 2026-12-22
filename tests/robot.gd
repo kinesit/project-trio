@@ -1,8 +1,8 @@
 extends Node
 ## Joue tout seul, pour vérifier le jeu sans clavier. N'est jamais lancé en jouant normalement.
-## Équilibrage : godot --headless --fixed-fps 60 --path . res://tests/robot.tscn -- combats 20 (ajouter un numéro de 0 à 4 pour une seule rencontre)
+## Équilibrage : godot --headless --fixed-fps 60 --path . res://tests/robot.tscn -- combats 20 (ajouter le numéro d'un fichier de donnees/rencontres pour un seul combat, en partant de 0)
 ## Parcours    : godot --headless --fixed-fps 60 --path . res://tests/robot.tscn -- parcours
-## Images      : godot --path . res://tests/robot.tscn -- images /dossier/de/sortie
+## Images      : godot --path . res://tests/robot.tscn -- images /dossier/de/sortie (ajouter « sorts » pour voir aussi les sorts)
 
 var _args := OS.get_cmdline_user_args()
 ## Chances de réussir une parade ou une esquive.
@@ -37,6 +37,7 @@ func _combats(nombre: int) -> void:
 	if _args.size() > 2:
 		fichiers = [fichiers[int(_args[2])]]
 	for f in fichiers:
+		Partie.reliques.clear()
 		var r: Rencontre = load("res://donnees/rencontres/" + f)
 		# Un joueur qui débute (40 % des coups évités), puis un joueur à l'aise (75 %).
 		for adresse in [[0.15, 0.25], [0.4, 0.35]]:
@@ -108,15 +109,27 @@ func _jouer(c: Combat, dernier: Dictionary) -> void:
 # ---------- Parcours : taverne, forêt, combat, retour ----------
 
 func _parcours() -> void:
-	get_tree().change_scene_to_file(Partie.TAVERNE)
+	get_tree().change_scene_to_file(Partie.VILLAGE)
 	await _attendre(0.5)
-	_verifier("la taverne se charge", Zone.actuelle.nom == "La taverne du Croissant")
+	_verifier("l'histoire commence", Zone.actuelle.interface.get_node("%Dialogue").visible)
+	await _lire()
+	await _marcher_vers(Vector3(-4, 0, 4))
+	await _marcher_vers(Vector3(-5.2, 0, -3.6))
+	Partie.pieces = 25
+	await _touche(KEY_E)
+	Zone.actuelle.interface._acheter("potion")
+	Zone.actuelle.interface._acheter("potion")
+	_verifier("la marchande vend une potion, pas deux", Partie.potions == 4 and Partie.pieces == 5)
+	await _touche(KEY_ESCAPE)
+	await _marcher_vers(Vector3(4, 0, -3.6))
+	await _marcher_vers(Vector3(10, 0, -6.3))
+	await _touche(KEY_E)
+	await _attendre(1.0)
+	_verifier("on entre à la taverne", Zone.actuelle.nom == "La taverne du Croissant")
 	await _marcher_vers(Vector3(6, 0, -2.6))
 	await _touche(KEY_E)
 	_verifier("le tavernier parle", Zone.actuelle.interface.get_node("%Dialogue").visible)
-	for i in 4:
-		await _touche(KEY_E)
-	_verifier("le dialogue se ferme", not Zone.actuelle.equipe.bloque)
+	await _lire()
 	await _marcher_vers(Vector3(0, 0, -4.8))
 	await _touche(KEY_E)
 	_verifier("le tableau s'ouvre", Zone.actuelle.interface.get_node("%Tableau").visible)
@@ -124,32 +137,68 @@ func _parcours() -> void:
 	await _marcher_vers(Vector3(0, 0, 6))
 	await _touche(KEY_E)
 	await _attendre(1.0)
-	_verifier("la porte mène à la forêt", Zone.actuelle.nom == "La forêt d'automne")
-	await _marcher_vers(Vector3(-3, 0, 18))
-	await _marcher_vers(Vector3(-8.6, 0, 9.5))
+	_verifier("on ressort devant la taverne", Zone.actuelle.nom == "La cité blanche" and Zone.actuelle.equipe.global_position.x > 9)
+	for p in [Vector3(7, 0, -4.2), Vector3(4.2, 0, 3), Vector3(0, 0, 10), Vector3(0, 0, 21.5)]:
+		await _marcher_vers(p)
+	await _touche(KEY_E)
+	await _attendre(1.0)
+	_verifier("la carte du monde s'ouvre", get_tree().current_scene.name == "Carte")
+	var ouverts := 0
+	for l: Lieu in get_tree().current_scene.lieux:
+		ouverts += int(get_tree().current_scene.ouvert(l))
+	_verifier("deux lieux sont ouverts sur sept", ouverts == 2)
+	await _touche(KEY_ENTER)
+	await _attendre(1.0)
+	_verifier("la carte mène à la prairie", Zone.actuelle.nom == "La prairie de JolieValée")
+	await _lire()
+	await _marcher_vers(Vector3(0, 0, 30))
+	await _marcher_vers(Vector3(4.4, 0, 18))
+	await _gagner("les Boulherbes", Vector3(4.4, 0, 18), "Boulherbes")
+	for p in [Vector3(4, 0, 14), Vector3(-2, 0, 8), Vector3(-14.5, 0, 9.4)]:
+		await _marcher_vers(p)
+	await _touche(KEY_E)
+	_verifier("le meunier parle", Zone.actuelle.interface.get_node("%Dialogue").visible)
+	await _lire()
+	for p in [Vector3(-2, 0, 8), Vector3(-4, 0, 3), Vector3(-4, 0, -10)]:
+		await _marcher_vers(p)
+	await _gagner("les guetteurs, après le pont", Vector3(-4, 0, -12), "Guet")
+	Partie.niveau = 4
+	for p in [Vector3(3, 0, -16), Vector3(10, 0, -22), Vector3(8, 0, -30), Vector3(2, 0, -35)]:
+		await _marcher_vers(p)
+	await _gagner("le bras droit de Hak", Vector3(0.3, 0, -36.5), "BrasDroit")
+	_verifier("la relique est trouvée", Partie.reliques.size() == 1)
+	_verifier("le bras droit parle après sa défaite", Zone.actuelle.interface.get_node("%Dialogue").visible)
+	await _lire()
+	Partie.reliques.clear()
+	Partie.charger()
+	_verifier("la partie est sauvegardée", Partie.reliques.size() == 1 and Partie.vues.size() == 2)
+
+
+## Lit un dialogue jusqu'au bout.
+func _lire() -> void:
+	for i in 12:
+		if not Zone.actuelle.interface.get_node("%Dialogue").visible:
+			return
+		await _touche(KEY_E)
+	_verifier("le dialogue se termine", false)
+
+
+func _gagner(qui: String, lieu: Vector3, noeud: String) -> void:
 	await _attendre(1.0)
 	var c := get_tree().current_scene as Combat
-	_verifier("toucher les monstres lance le combat", c != null)
+	_verifier("combat contre " + qui, c != null)
+	if c == null:
+		return
 	_parade = 1.0
 	var dernier := {}
 	while not c.fini:
 		await get_tree().process_frame
 		_jouer(c, dernier)
-	_verifier("les parades au clavier fonctionnent", c.stats.parades > 0)
-	_verifier("le combat est gagné", not c.vivants(true).is_empty())
+	_verifier("combat gagné, avec des parades au clavier", c.stats.parades > 0 and not c.vivants(true).is_empty())
 	await _attendre(3.0)
 	await _touche(KEY_ENTER)
 	await _attendre(1.0)
-	_verifier("retour dans la forêt", Zone.actuelle.nom == "La forêt d'automne" and get_tree().current_scene is Zone)
-	_verifier("l'équipe reprend au même endroit", Zone.actuelle.equipe.global_position.distance_to(Vector3(-8.6, 0, 9.5)) < 4)
-	_verifier("les monstres battus ont disparu", Zone.actuelle.find_child("OreeDuBois") == null)
-	_verifier("l'expérience monte", Partie.niveau == 2)
-	for p in [Vector3(-9, 0, 5), Vector3(-15, 0, 2), Vector3(-19, 0, -3)]:
-		await _marcher_vers(p)
-	await _touche(KEY_E)
-	_verifier("le coffre donne 2 potions", Partie.coffres.size() == 1)
-	Partie.charger()
-	_verifier("la partie est sauvegardée", Partie.niveau == 2 and Partie.coffres.size() == 1)
+	_verifier("retour au même endroit, monstres partis", Zone.actuelle.equipe.global_position.distance_to(lieu) < 5 and Zone.actuelle.find_child(noeud) == null)
 
 
 func _verifier(quoi: String, vrai: bool) -> void:
@@ -191,16 +240,39 @@ func _marcher_vers(but: Vector3) -> void:
 # ---------- Images ----------
 
 func _images(dossier: String) -> void:
-	for scene in [Partie.TAVERNE, "res://scenes/zones/foret.tscn"]:
-		get_tree().change_scene_to_file(scene)
-		await _attendre(1.0)
-		await _photo(dossier, scene.get_file().get_basename())
-		if scene == Partie.TAVERNE:
-			Zone.actuelle.find_child("TableauQuetes").interagir()
-			await _photo(dossier, "tableau")
-			Zone.actuelle.interface._fermer_tableau()
-			Zone.actuelle.find_child("Tavernier").interagir()
-			await _photo(dossier, "dialogue")
+	for vue: Array in [["cite_blanche", "zones/cite_blanche", [Vector3(0, 0, 15), 0.0], [Vector3(-3, 0, 5), 0.7], [Vector3(3, 0, 8), -0.7], [Vector3(2, 0, -8), 3.1]],
+			["taverne", "taverne", [Vector3(0, 0, 1.5), 0.0]],
+			["prairie", "zones/jolievalee", [Vector3(0, 0, 36), 0.0], [Vector3(-10, 0, 9), 1.1], [Vector3(17, 0, 10), -1.0], [Vector3(-4, 0, 3), 0.0], [Vector3(7, 0, -28), 0.5]],
+			["foret", "zones/foret", [Vector3(0, 0, 27), 0.0]]]:
+		Partie.vues["res://scenes/%s.tscn" % vue[1]] = true
+		get_tree().change_scene_to_file("res://scenes/%s.tscn" % vue[1])
+		await _attendre(0.3)
+		for i in range(2, vue.size()):
+			Zone.actuelle.equipe.placer(vue[i][0], vue[i][1])
+			await _attendre(0.2)
+			await _photo(dossier, "%s_%d" % [vue[0], i - 1])
+	get_tree().change_scene_to_file(Partie.VILLAGE)
+	await _attendre(0.3)
+	# Le village vu de haut, comme sur le dessin.
+	var vue := Camera3D.new()
+	Zone.actuelle.add_child(vue)
+	vue.look_at_from_position(Vector3(0, 6.5, 20), Vector3(0, 3.2, -8))
+	vue.current = true
+	Zone.actuelle.interface.hide()
+	await _attendre(0.2)
+	await _photo(dossier, "village")
+	Zone.actuelle.interface.show()
+	Zone.actuelle.interface.boutique("La marchande", "Regarde, tout est frais !", 20, 60)
+	await _photo(dossier, "boutique")
+	get_tree().change_scene_to_file("res://scenes/carte.tscn")
+	await _attendre(0.3)
+	await _photo(dossier, "carte")
+	Partie.rencontre = load("res://donnees/rencontres/prairie_4_bras_droit.tres")
+	get_tree().change_scene_to_file(Partie.COMBAT)
+	await _attendre(1.0)
+	await _photo(dossier, "combat_prairie")
+	if _args.size() < 3 or _args[2] != "sorts":
+		return
 	# Un sort de chaque sorte, pris en plein effet.
 	Partie.rencontre = load("res://donnees/rencontres/5_gardien_en_colere.tres")
 	get_tree().change_scene_to_file(Partie.COMBAT)

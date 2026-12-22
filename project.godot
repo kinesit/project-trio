@@ -6,7 +6,7 @@ config_version=5
 
 config/name="Project Trio"
 config/description="RPG 3D coopératif au tour par tour pour trois joueurs."
-run/main_scene="res://scenes/taverne.tscn"
+run/main_scene="res://scenes/zones/cite_blanche.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://icon.svg"
 boot_splash/bg_color=Color(0.17, 0.09, 0.22, 1)

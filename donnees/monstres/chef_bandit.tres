@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="Monstre" format=3 uid="uid://b1obb6lsxx4fr"]
+
+[ext_resource type="Script" path="res://scripts/donnees/monstre.gd" id="1"]
+[ext_resource type="PackedScene" path="res://monstres/chef_bandit.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/donnees/attaque.gd" id="3"]
+
+[sub_resource type="Resource" id="a0"]
+script = ExtResource("3")
+nom = "Masse de fer"
+degats = 46
+rythme = PackedFloat32Array(1.5)
+
+[sub_resource type="Resource" id="a1"]
+script = ExtResource("3")
+nom = "Moulinet"
+rythme = PackedFloat32Array(0.95, 0.6, 0.6)
+
+[sub_resource type="Resource" id="a2"]
+script = ExtResource("3")
+nom = "Coup de tonnerre"
+degats = 26
+rythme = PackedFloat32Array(1.3)
+touche_tous = true
+
+[sub_resource type="Resource" id="a3"]
+script = ExtResource("3")
+nom = "Rage"
+degats = 18
+rythme = PackedFloat32Array(0.8, 0.5, 0.5, 0.9)
+si_blesse = true
+
+[resource]
+script = ExtResource("1")
+nom = "Bras droit de Hak"
+pv = 780
+vitesse = 15.0
+modele = ExtResource("2")
+boss = true
+attaques = Array[ExtResource("3")]([SubResource("a0"), SubResource("a1"), SubResource("a2"), SubResource("a3")])

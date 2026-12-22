@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://8h3drt3gx7vs"]
+
+[ext_resource type="PackedScene" path="res://modeles/objets/dalles.glb" id="1"]
+
+[node name="Dalles" type="Node3D"]
+
+[node name="Modele" parent="." instance=ExtResource("1")]

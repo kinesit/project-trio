@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Lieu" format=3 uid="uid://cppiw7y0xlmii"]
+
+[ext_resource type="Script" path="res://scripts/donnees/lieu.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "La cité blanche"
+description = "Le village des trois aventuriers."
+scene = "res://scenes/zones/cite_blanche.tscn"
+place = Vector2(0.13, 0.7)
+couleur = Color(0.9529, 0.902, 0.8, 1)

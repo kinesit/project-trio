@@ -5,6 +5,7 @@ extends Node
 ## Le robot de test utilise un autre fichier, pour ne pas toucher à la vraie partie.
 var sauvegarde := "user://partie.json"
 const TAVERNE := "res://scenes/taverne.tscn"
+const VILLAGE := "res://scenes/zones/cite_blanche.tscn"
 const COMBAT := "res://scenes/combat.tscn"
 const NIVEAU_MAX := 10
 const CLASSES: Array[String] = ["res://donnees/classes/guerrier.tres", "res://donnees/classes/mage.tres", "res://donnees/classes/rodeuse.tres"]
@@ -13,6 +14,12 @@ var niveau := 1
 var xp := 0
 var potions := 3
 var plumes := 1
+## Pièces d'or.
+var pieces := 0
+## Fichiers des reliques trouvées.
+var reliques := {}
+## Histoires déjà racontées en arrivant dans une zone.
+var vues := {}
 ## Rencontres déjà gagnées et coffres déjà ouverts (conservés dans la sauvegarde).
 var gagnees := {}
 var coffres := {}
@@ -23,6 +30,8 @@ var rencontre: Rencontre
 var explications_vues := false
 ## Nom du point d'arrivée dans la prochaine zone, ou "" pour le départ normal.
 var arrivee := ""
+## Dialogue à montrer au retour d'un combat : [orateur, texte].
+var dialogue_en_attente := []
 var _groupe := ""
 var _retour := {}
 var _voile: ColorRect
@@ -49,9 +58,20 @@ func classes() -> Array[Classe]:
 	return l
 
 
-## Dégâts, soins et points de vie des héros gagnent 10 % par niveau.
+## Dégâts et soins des héros : +10 % par niveau, plus le pouvoir des reliques.
 func puissance() -> float:
-	return 1.0 + 0.1 * (niveau - 1)
+	var p := 1.0 + 0.1 * (niveau - 1)
+	for r: String in reliques:
+		p += load(r).bonus_puissance
+	return p
+
+
+## Multiplie les points de vie des héros : niveau et reliques.
+func vigueur() -> float:
+	var p := 1.0 + 0.1 * (niveau - 1)
+	for r: String in reliques:
+		p += load(r).bonus_pv
+	return p
 
 
 func xp_requise() -> int:
@@ -75,8 +95,9 @@ func gagner_xp(x: int) -> int:
 func aller(scene: String, point := "") -> void:
 	arrivee = point
 	_retour = {}
-	if scene == TAVERNE:
+	if scene in [TAVERNE, VILLAGE]:
 		battus.clear()
+	if scene == TAVERNE:
 		potions = maxi(potions, 3)
 		plumes = maxi(plumes, 1)
 	sauver()
@@ -99,6 +120,8 @@ func lancer_combat(r: Rencontre, groupe := "") -> void:
 
 func finir_combat(victoire: bool) -> void:
 	if victoire:
+		if rencontre.dialogue and not gagnees.has(rencontre.resource_path) and _groupe:
+			dialogue_en_attente = [rencontre.orateur, rencontre.dialogue]
 		gagnees[rencontre.resource_path] = true
 		if _groupe:
 			battus[_groupe] = true
@@ -136,7 +159,8 @@ func _changer(scene: String) -> void:
 func sauver() -> void:
 	var f := FileAccess.open(sauvegarde, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"version": 1, "niveau": niveau, "xp": xp, "potions": potions, "plumes": plumes,
+		f.store_string(JSON.stringify({"version": 1, "niveau": niveau, "xp": xp, "potions": potions, "plumes": plumes, "pieces": pieces,
+			"reliques": reliques.keys(), "vues": vues.keys(),
 			"gagnees": gagnees.keys(), "coffres": coffres.keys(), "explications": explications_vues}))
 
 
@@ -150,6 +174,12 @@ func charger() -> void:
 	xp = maxi(int(d.get("xp", 0)), 0)
 	potions = maxi(int(d.get("potions", 3)), 0)
 	plumes = maxi(int(d.get("plumes", 1)), 0)
+	pieces = maxi(int(d.get("pieces", 0)), 0)
+	for r in d.get("reliques", []):
+		if ResourceLoader.exists(r):
+			reliques[r] = true
+	for v in d.get("vues", []):
+		vues[v] = true
 	explications_vues = d.get("explications", false)
 	for g in d.get("gagnees", []):
 		gagnees[g] = true
@@ -162,6 +192,10 @@ func recommencer() -> void:
 	xp = 0
 	potions = 3
 	plumes = 1
+	pieces = 0
+	reliques.clear()
+	vues.clear()
+	dialogue_en_attente = []
 	gagnees.clear()
 	coffres.clear()
 	battus.clear()

@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://csmq01uo7rid3"]
+
+[ext_resource type="Script" path="res://scripts/personnage.gd" id="1"]
+[ext_resource type="PackedScene" path="res://modeles/monstres/bandit.glb" id="2"]
+
+[node name="Bandit" type="Node3D"]
+script = ExtResource("1")
+pose_repos = "guerrier"
+hauteur = 2.5
+
+[node name="Corps" parent="." instance=ExtResource("2")]

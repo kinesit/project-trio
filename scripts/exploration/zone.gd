@@ -10,6 +10,8 @@ static var actuelle: Zone
 
 ## Nom affiché en arrivant.
 @export var nom := "Nouvelle zone"
+## Racontée à la première visite. Une ligne = une bulle. Vide : rien.
+@export_multiline var histoire := ""
 
 var equipe: Equipe
 var interface: InterfaceZone
@@ -33,6 +35,13 @@ func _ready() -> void:
 	else:
 		push_warning("Cette zone n'a pas de nœud « Depart » : l'équipe apparaît au centre.")
 	interface.titre(nom)
+	if Partie.dialogue_en_attente:
+		var d := Partie.dialogue_en_attente
+		Partie.dialogue_en_attente = []
+		interface.dialogue(d[0], d[1].split("\n", false))
+	elif histoire and not Partie.vues.has(scene_file_path):
+		Partie.vues[scene_file_path] = true
+		interface.dialogue("", histoire.split("\n", false))
 
 
 ## Nom unique d'un objet de la zone, pour la sauvegarde.

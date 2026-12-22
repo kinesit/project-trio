@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://blnsssgulio15"]
+
+[ext_resource type="PackedScene" path="res://modeles/objets/chateau.glb" id="1"]
+
+[node name="Chateau" type="Node3D"]
+
+[node name="Modele" parent="." instance=ExtResource("1")]
