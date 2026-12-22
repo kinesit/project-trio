@@ -2,7 +2,7 @@
 
 RPG 3D coopératif au tour par tour, dans un style cartoon, pour trois joueurs. Le jeu passe sur le moteur Godot.
 
-- [`prototype-web/`](prototype-web/README.md) : la première version, jouable dans le navigateur, qui sert de référence.
+- [`version-web/`](version-web/README.md) : la première version, jouable dans le navigateur, qui sert de référence.
 - `references/` : les dessins qui servent de modèle aux personnages.
 
 ## Travailler à deux

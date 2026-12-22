@@ -10,11 +10,11 @@ Il n'y a rien à installer pour jouer, à part Chrome ou Edge à jour.
 
 1. Récupère le dossier du jeu avec [GitHub Desktop](https://desktop.github.com) : connecte-toi, puis **File > Clone repository**, choisis `project-trio` et clique sur **Clone**.
 2. Ouvre le dossier : **Repository > Show in Explorer**.
-3. Ouvre `prototype-web`, puis double-clique sur `index.html`. Le jeu s'ouvre dans ton navigateur.
+3. Ouvre `version-web`, puis double-clique sur `index.html`. Le jeu s'ouvre dans ton navigateur.
 
 Avec un terminal, la première étape devient `git clone https://github.com/kinesit/project-trio.git`.
 
-Juste pour essayer, tu peux aussi cliquer sur **Code > Download ZIP** en haut de la page GitHub. Fais ensuite un clic droit sur le fichier et **Extraire tout** avant d'ouvrir `prototype-web/index.html`, sinon le jeu ne se charge pas.
+Juste pour essayer, tu peux aussi cliquer sur **Code > Download ZIP** en haut de la page GitHub. Fais ensuite un clic droit sur le fichier et **Extraire tout** avant d'ouvrir `version-web/index.html`, sinon le jeu ne se charge pas.
 
 ## Jouer
 
