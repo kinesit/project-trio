@@ -12,5 +12,7 @@ extends Resource
 @export var fin := 14
 @export var monstres: Array[Monstre] = []
 @export var boss: Monstre
+## Le dragon de la zone : s'ouvre une fois le boss battu. Lui seul donne des objets runiques.
+@export var dragon: Monstre
 ## Ce que les monstres de la zone peuvent laisser tomber.
 @export var objets: Array[ModeleObjet] = []

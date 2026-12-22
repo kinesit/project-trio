@@ -93,12 +93,15 @@ func _placer() -> void:
 		var f: Dictionary = Reseau.combat.fiches[i]
 		var c := Partie.classe(f.classe)
 		var niveau := int(f.niveau)
-		var u := _creer(c.nom, PLACES_HEROS[i], roundi(c.pv * Partie.force(niveau) * (1.0 + f.tenue)), c.vitesse * (1.0 + f.cape), Partie.force(niveau) * (1.0 + f.arme), true)
+		var u := _creer(c.nom, PLACES_HEROS[i], roundi(c.pv * Partie.force(niveau) * (1.0 + f.stats.pv)), c.vitesse * (1.0 + f.stats.vitesse), Partie.force(niveau) * (1.0 + f.stats.degats), true)
 		u.classe = f.classe
 		u.niveau = niveau
 		u.joueur = int(Reseau.combat.joueurs[i])
 		u.couleur = c.couleur
 		u.sorts = c.sorts_appris(niveau)
+		u.pa_runes = int(f.stats.pa)
+		u.vol = f.stats.vol
+		u.critique = f.stats.critique
 		var h := Heros2D.creer(f.classe, HAUTEURS.get(f.classe, 330.0))
 		h.habiller(f)
 		if niveau >= Partie.NIVEAU_MAX:
@@ -111,7 +114,7 @@ func _placer() -> void:
 	var allege_degats := 1.0 - 0.2 * absents
 	for i in monstres.size():
 		var m := monstres[i]
-		var u := _creer(m.nom, PLACES_MONSTRES[monstres.size()][i], roundi(m.pv * Partie.force_pv(etape) * allege_pv * (30 if entrainement else 1)), m.vitesse, Partie.force_degats(etape) * (1.0 if m.boss else 1.35) * allege_degats, false)
+		var u := _creer(m.nom, PLACES_MONSTRES[monstres.size()][i], roundi(m.pv * Partie.force_pv(Partie.niveau_etape(etape)) * allege_pv * (30 if entrainement else 1)), m.vitesse, Partie.force_degats(Partie.niveau_etape(etape)) * (1.0 if m.boss else 1.35) * allege_degats, false)
 		u.boss = m.boss
 		u.vole = m.vole
 		u.attaques = m.attaques
@@ -218,7 +221,7 @@ func _cle_defense(u: Combattant) -> String:
 # ---------- Déroulement ----------
 
 func _derouler() -> void:
-	interface.annoncer("Entraînement" if entrainement else "Étape %d" % etape, "or")
+	interface.annoncer("Entraînement" if entrainement else Partie.nom_etape(etape), "or")
 	await attendre(1.1)
 	while true:
 		var file := unites.filter(func(u: Combattant) -> bool: return u.vivant())
@@ -251,7 +254,7 @@ func _derouler() -> void:
 
 func _tour_heros(u: Combattant) -> void:
 	u.protege = false
-	u.pa = PA_PAR_TOUR * (2 if entrainement else 1) + u.pa_bonus
+	u.pa = PA_PAR_TOUR * (2 if entrainement else 1) + u.pa_runes + u.pa_bonus
 	u.pa_bonus = 0
 	await _aller(u, u.place + Vector2(34, 0), 0.2)
 	if Partie.classe(u.classe).tire_une_carte:
@@ -426,8 +429,8 @@ func _executer(u: Combattant, s: Sort, t: Combattant) -> void:
 			await attendre(0.3)
 		_:
 			inflige = await _attaquer(u, s, t)
-	if s.vol_de_vie > 0.0 and inflige > 0 and u.vivant():
-		soigner(u, roundi(inflige * s.vol_de_vie))
+	if s.vol_de_vie + u.vol > 0.0 and inflige > 0 and u.vivant() and u.pv < u.pv_max:
+		soigner(u, maxi(1, roundi(inflige * (s.vol_de_vie + u.vol))))
 	await attendre(0.15)
 	u.poser(0)
 	cadrer()
@@ -801,6 +804,10 @@ func blesser(par: Combattant, t: Combattant, degats: float, couleur := Color("ff
 	var v := degats * (par.puissance if par else 1.0) * alea.randf_range(0.93, 1.07)
 	if t.etats.has(Sort.Etat.MARQUE):
 		v *= 1.2
+	if par and par.critique > 0.0 and alea.randf() < par.critique:
+		v *= 1.75
+		fort = true
+		interface.texte(t, "Critique !", "or")
 	if par and par.etats.has(Sort.Etat.ENSABLE):
 		v *= 0.85
 	if t.protege:

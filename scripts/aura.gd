@@ -7,7 +7,7 @@ const CARTES := 5
 
 var _hauteur := 400.0
 var _temps := randf() * 10.0
-var _cartes: Array[Sprite2D] = []
+var _cartes: Array[CarteDuRoi] = []
 ## Ce qui passe devant le héros ; le reste est dessiné derrière lui.
 var _devant: Node2D
 
@@ -60,9 +60,8 @@ static func creer(classe: String, hauteur: float, devant: Node2D) -> Aura:
 	devant.add_child(p)
 	if Partie.classe(classe).tire_une_carte:
 		for i in CARTES:
-			var c := Sprite2D.new()
-			c.texture = Effets.CARTE
-			c.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			var c := CarteDuRoi.new()
+			c.preparer(1.0)
 			a.add_child(c)
 			a._cartes.append(c)
 	return a
@@ -76,9 +75,8 @@ func _process(d: float) -> void:
 		var pres := sin(k)
 		c.position = Vector2(cos(k) * _hauteur * 0.46, -_hauteur * 0.45 + pres * _hauteur * 0.09 + sin(_temps * 2.0 + i) * _hauteur * 0.02)
 		c.rotation = cos(k) * 0.25
-		# Vue de côté, une carte paraît plus étroite.
-		var taille := _hauteur * (0.15 + 0.025 * pres) / c.texture.get_height()
-		c.scale = Vector2(taille * (0.45 + 0.55 * absf(sin(k))), taille)
+		c.scale = Vector2.ONE * _hauteur * (0.15 + 0.025 * pres)
+		c.tourner(_temps * 1.7 + i * 1.3)
 		c.modulate = Color.WHITE if pres > 0 else Color(0.62, 0.58, 0.7)
 		var ou: Node = _devant if pres > 0 else self
 		if c.get_parent() != ou:

@@ -2,7 +2,6 @@ class_name Effets
 extends Node2D
 ## Les effets visuels des sorts, dessinés par-dessus le combat. Tout est à usage unique et s'efface seul.
 
-const CARTE := preload("res://images/effets/carte_du_roi.png")
 
 static var _halo: GradientTexture2D
 var _lumiere := CanvasItemMaterial.new()
@@ -347,21 +346,16 @@ func sphere(p: Vector2, c: Color, taille := 1.0, duree := 0.85) -> void:
 		projectile(p + a, p, c, 0.28, randf_range(0.4, duree), 0.0)
 
 
-## La carte du Roi, dessinée par Yacine, de 100 pixels de haut, sur un halo de la couleur du sort.
-## À placer et animer soi-même.
-func carte(c: Color) -> Node2D:
-	var n := Node2D.new()
+## La carte du Roi de 100 pixels de haut, sur un halo de la couleur du sort. À placer et animer soi-même.
+func carte(c: Color) -> CarteDuRoi:
+	var n := CarteDuRoi.new()
 	var halo := Sprite2D.new()
 	halo.texture = halo_doux()
 	halo.material = _lumiere
 	halo.modulate = Color(c, 0.75)
 	halo.scale = Vector2(1.25, 1.6)
 	n.add_child(halo)
-	var image := Sprite2D.new()
-	image.texture = CARTE
-	image.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	image.scale = Vector2.ONE * 100.0 / CARTE.get_height()
-	n.add_child(image)
+	n.preparer()
 	add_child(n)
 	return n
 
@@ -375,7 +369,8 @@ func lancer_carte(de: Vector2, a: Vector2, c: Color, duree := 0.3, taille := 0.8
 	t.tween_method(func(k: float) -> void:
 		n.position = de.lerp(a, k) + Vector2(0, sin(k * PI) * courbe)
 		n.rotation = k * 13.0
-		n.scale = Vector2(cos(k * 9.0) * 0.35 + 0.65, 1) * taille
+		n.scale = Vector2.ONE * taille
+		n.tourner(k * 12.0)
 		lueur(n.position, c, 22, 0.25, 0.3), 0.0, 1.0, duree)
 	t.tween_callback(n.queue_free)
 
@@ -384,11 +379,14 @@ func lancer_carte(de: Vector2, a: Vector2, c: Color, duree := 0.3, taille := 0.8
 func tirer_carte(p: Vector2, c: Color) -> void:
 	var n := carte(c)
 	n.position = p
-	n.scale = Vector2(0, 1.5)
+	n.scale = Vector2.ONE * 1.5
 	lueur(p, c, 90, 0.7)
+	# Elle arrive de dos, puis se retourne.
+	n.tourner(PI)
 	var t := create_tween()
-	t.tween_property(n, "scale:x", 1.5, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	t.tween_interval(0.42)
+	t.tween_interval(0.12)
+	t.tween_method(n.tourner, PI, TAU, 0.26).set_trans(Tween.TRANS_SINE)
+	t.tween_interval(0.22)
 	t.tween_property(n, "position:y", p.y - 70, 0.22)
 	t.parallel().tween_property(n, "modulate:a", 0.0, 0.22)
 	t.tween_callback(n.queue_free)
@@ -401,7 +399,8 @@ func carte_geante(p: Vector2, c: Color, chute := 0.8) -> void:
 	n.scale = Vector2.ZERO
 	var t := create_tween()
 	t.tween_method(func(k: float) -> void:
-		n.scale = Vector2(cos(k * TAU * 2.0), 1) * 3.4 * k, 0.0, 1.0, chute * 0.72)
+		n.tourner(k * TAU * 2.0)
+		n.scale = Vector2.ONE * 3.4 * k, 0.0, 1.0, chute * 0.72)
 	t.tween_property(n, "position", p + Vector2(0, -120), chute * 0.28).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUART)
 	t.tween_interval(0.18)
 	t.tween_property(n, "modulate:a", 0.0, 0.3)

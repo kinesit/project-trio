@@ -9,6 +9,7 @@
 [ext_resource type="Resource" path="res://donnees/monstres/pharaon_des_sables.tres" id="m2"]
 [ext_resource type="Resource" path="res://donnees/modeles/de_braise.tres" id="o0"]
 [ext_resource type="Resource" path="res://donnees/modeles/du_soleil.tres" id="o1"]
+[ext_resource type="Resource" path="res://donnees/monstres/dragon_feu.tres" id="dragon"]
 
 [resource]
 script = ExtResource("1")
@@ -20,4 +21,5 @@ debut = 86
 fin = 100
 monstres = Array[ExtResource("2")]([ExtResource("m0"), ExtResource("m1")])
 boss = ExtResource("m2")
+dragon = ExtResource("dragon")
 objets = Array[ExtResource("3")]([ExtResource("o0"), ExtResource("o1")])

@@ -1,10 +1,14 @@
 extends Node
 ## Joue des combats tout seul, sans écran, pour vérifier que rien ne bloque et que la difficulté monte bien.
-## godot --headless res://tests/robot.tscn -- <niveau d'adresse de 0 à 1> <étape>[,<étape>…] [répétitions] [classe,classe,classe]
+## godot --headless res://tests/robot.tscn -- <niveau d'adresse de 0 à 1> <étape>[,<étape>…] [répétitions] [classe,classe,classe] [runes par héros,rang]
+## Les étapes 101 à 107 sont les dragons.
 ## godot --headless res://tests/robot.tscn -- 1 entrainement   vérifie le combat pour essayer les sorts.
 ## godot --headless res://tests/robot.tscn -- <adresse> aventure   enchaîne les 100 étapes depuis le niveau 1.
 
 var adresse := 0.6
+## Objets runiques donnés à chaque héros, et leur rang.
+var runes := 0
+var runes_rang := 1
 var combat: Combat
 var _vu := {}
 var _de := RandomNumberGenerator.new()
@@ -21,6 +25,9 @@ func _jouer() -> void:
 	Partie.explications_vues = true
 	if a.size() > 3:
 		Partie.equipe.assign(a[3].split(","))
+	if a.size() > 4:
+		runes = int(a[4].split(",")[0])
+		runes_rang = int(a[4].split(",")[1])
 	get_tree().current_scene = null
 	Combat.vitesse_jeu = 14.0
 	adresse = float(a[0]) if a else 0.6
@@ -35,7 +42,7 @@ func _jouer() -> void:
 			var restes := 0.0
 			var fois := int(a[2]) if a.size() > 2 else 1
 			for i in fois:
-				_equiper_pour(int(n))
+				_equiper_pour(Partie.niveau_etape(int(n)))
 				await _combattre(int(n))
 				gagnes += int(combat.gagne)
 				tours += combat.tours
@@ -77,15 +84,18 @@ func _equiper_pour(n: int) -> void:
 	for c in Partie.equipe:
 		Partie.progres[c] = {"niveau": n, "xp": 0}
 		if n > 2:
-			for p in Partie.PIECES:
-				Partie.sac.append({"id": 0, "modele": "de_givre", "piece": p, "rarete": 1, "niveau": maxi(1, n - 5), "porteur": c})
+			for p in Partie.CASES:
+				Partie.sac.append({"id": 0, "modele": "de_givre", "piece": "anneau" if p.begins_with("anneau") else p, "rarete": 1, "niveau": maxi(1, n - 5), "porteur": c, "case": p})
+			# Les objets runiques qu'on a eu le temps de gagner : un par dragon déjà battu.
+			for k in runes:
+				var o := Partie.ajouter_rune(Partie.RUNES.keys()[k % 6], maxi(1, runes_rang))
+				o.porteur = c
+				o.case = Partie.CASES_RUNES[k]
 
 
 func _meilleurs_objets() -> void:
 	for c in Partie.equipe:
-		for o in Partie.sac:
-			if o.porteur == "" and Partie.bonus(o, Partie.niveau_de(c)) > Partie.bonus_de(c, o.piece):
-				Partie.equiper(o, c)
+		Partie.equiper_au_mieux(c)
 
 
 func _vie() -> float:

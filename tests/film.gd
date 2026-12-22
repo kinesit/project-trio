@@ -11,11 +11,11 @@ func _jouer() -> void:
 	seed(5)
 	_de.seed = 5
 	var n := int(a[0])
-	_equiper_pour(n)
+	_equiper_pour(Partie.niveau_etape(n))
 	Partie.sac.clear()
-	Partie.etape_max = n
+	Partie.etape_max = mini(n, Partie.DERNIERE_ETAPE)
 	for i in 9:
-		Partie.equiper(Partie.tirer_objet(maxi(1, n - i), i < 5), Partie.equipe[i % 3])
+		Partie.equiper(Partie.tirer_objet(maxi(1, Partie.niveau_etape(n) - i), i < 5), Partie.equipe[i % 3])
 	adresse = 0.7
 	_photos(a[1], float(a[2]), int(a[3]))
 	Combat.vitesse_jeu = 1.0

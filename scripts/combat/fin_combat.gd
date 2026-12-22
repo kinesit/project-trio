@@ -23,7 +23,7 @@ func montrer(c: Combat, gagne: bool) -> void:
 	var titre := Style.label("Victoire" if gagne else "Défaite", 46, Style.OR if gagne else ROUGE, true)
 	titre.position = Vector2(60, 14)
 	add_child(titre)
-	var sous := Style.label("Étape %d, %s. %d tours, %d parades, %d esquives, %d combos." % [c.etape, Partie.zone_de(c.etape).nom, c.tours, c.stats.parades, c.stats.esquives, c.stats.combos], 17, Style.PALE)
+	var sous := Style.label("%s, %s. %d tours, %d parades, %d esquives, %d combos." % [Partie.nom_etape(c.etape), Partie.zone_de(c.etape).nom, c.tours, c.stats.parades, c.stats.esquives, c.stats.combos], 17, Style.PALE)
 	sous.position = Vector2(360, 38)
 	add_child(sous)
 	var gains := _cadre("Ce que tu as gagné", Vector2(60, 84), Vector2(664, 540), Style.OR)
@@ -78,7 +78,7 @@ func _boutons(gagne: bool) -> void:
 	add_child(bas)
 	var suite := gagne and _combat.etape < Partie.DERNIERE_ETAPE
 	if not Reseau.en_ligne:
-		var b := Style.bouton("Étape suivante" if suite else "Recommencer l'étape", true)
+		var b := Style.bouton("Étape suivante" if suite else "Combattre encore" if gagne else "Recommencer l'étape", true)
 		b.custom_minimum_size = Vector2(230, 54)
 		b.pressed.connect(func() -> void:
 			if suite:
@@ -108,15 +108,24 @@ func _boutons(gagne: bool) -> void:
 func _gagner(v: VBoxContainer) -> void:
 	var n := _combat.etape
 	var zone := Partie.zone_de(n)
-	var boss := n == zone.fin
+	var dragon := Partie.est_dragon(n)
+	var boss := n == zone.fin or dragon
 	for u in _miens():
 		# Un héros en retard rattrape vite, mais pas d'un seul coup.
-		var xp := Partie.xp_etape(mini(n, u.niveau + 20), boss)
+		var xp := Partie.xp_etape(mini(Partie.niveau_etape(n), u.niveau + 20), boss)
 		v.add_child(_ligne_heros(u, xp, Partie.gagner_xp(u.classe, xp)))
 	if n == Partie.etape_max and n < Partie.DERNIERE_ETAPE:
 		Partie.etape_max = n + 1
 		v.add_child(Style.label("Nouvelle zone ouverte : %s" % Partie.zone_de(n + 1).nom if boss else "Étape %d ouverte" % (n + 1), 18, VERT))
-	for i in 2 if boss else 1:
+	if n == Partie.DERNIERE_ETAPE:
+		Partie.termine = true
+	if dragon:
+		var rune := Partie.tirer_rune(n)
+		if rune:
+			_butin.append(rune)
+		else:
+			v.add_child(Style.label("Pas d'objet runique cette fois. Le dragon en garde peut-être un.", 17, Style.PALE))
+	for i in 3 if boss and not dragon else 2:
 		_butin.append(Partie.tirer_objet(n, boss))
 		if Partie.dernier_jete:
 			_jetes.append(Partie.dernier_jete)
@@ -162,23 +171,33 @@ func _montrer_butin() -> void:
 		n.queue_free()
 	for o in _butin:
 		var f := PanelContainer.new()
-		var c := Partie.COULEURS_RARETE[o.rarete]
-		f.add_theme_stylebox_override("panel", Style.boite(Color(c.darkened(0.75), 0.92), c, 10))
-		var v := VBoxContainer.new()
-		v.add_theme_constant_override("separation", 6)
-		f.add_child(v)
-		v.add_child(Style.label("%s, %s de niveau %d" % [Partie.nom_objet(o), Partie.RARETES[o.rarete], o.niveau], 19, c))
+		var c := Partie.couleur_objet(o)
+		f.add_theme_stylebox_override("panel", Style.boite(Color(c.darkened(0.75), 0.92), c, 7))
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 8)
-		v.add_child(h)
+		f.add_child(h)
+		var image := TextureRect.new()
+		image.texture = Partie.icone(o)
+		image.modulate = Partie.teinte(o)
+		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		image.custom_minimum_size = Vector2(46, 46)
+		image.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		h.add_child(image)
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", -2)
+		v.size_flags_horizontal = SIZE_EXPAND_FILL
+		v.alignment = BoxContainer.ALIGNMENT_CENTER
+		h.add_child(v)
+		v.add_child(Style.label(Partie.nom_objet(o), 18, c))
+		var rune: bool = o.piece == "rune"
+		v.add_child(Style.label("Objet runique !" if rune else "%s, niveau %d" % [Partie.RARETES[o.rarete].capitalize(), o.niveau], 14, Style.CLAIR if rune else Style.PALE))
 		for u in _miens():
 			var porte: bool = o.porteur == u.classe
-			var niveau := Partie.niveau_de(u.classe)
-			var ancien = Partie.porte(u.classe).get(o.piece)
-			var ecart := roundi((Partie.bonus(o, niveau) - (Partie.bonus(ancien, niveau) if ancien and not porte else 0.0)) * 100)
-			var b := Style.bouton(u.nom + "\n" + ("le porte" if porte else ("%+d %% " % ecart) + {"arme": "dégâts", "tenue": "PV", "cape": "vitesse"}[o.piece]), porte)
-			b.add_theme_font_size_override("font_size", 15)
-			b.custom_minimum_size = Vector2(198, 0)
+			var ecart := roundi(Partie.gain(o, u.classe) * 100)
+			var effet: String = {"degats": "dégâts", "pv": "PV", "vitesse": "vitesse", "vol": "vol de vie", "critique": "critique", "pa": "PA"}[Partie.stat_objet(o)]
+			var b := Style.bouton(u.nom + "\n" + ("le porte" if porte else ("%+d " % (ecart / 100) if effet == "PA" else "%+d %% " % ecart) + effet), porte)
+			b.add_theme_font_size_override("font_size", 13)
+			b.custom_minimum_size = Vector2(112, 0)
 			b.pressed.connect(func() -> void:
 				Sons.jouer("parade")
 				Partie.equiper(o, u.classe)

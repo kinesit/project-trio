@@ -9,6 +9,7 @@
 [ext_resource type="Resource" path="res://donnees/monstres/gardien_du_sommet.tres" id="m2"]
 [ext_resource type="Resource" path="res://donnees/modeles/dorage.tres" id="o0"]
 [ext_resource type="Resource" path="res://donnees/modeles/de_roche.tres" id="o1"]
+[ext_resource type="Resource" path="res://donnees/monstres/dragon_orage.tres" id="dragon"]
 
 [resource]
 script = ExtResource("1")
@@ -20,4 +21,5 @@ debut = 71
 fin = 85
 monstres = Array[ExtResource("2")]([ExtResource("m0"), ExtResource("m1")])
 boss = ExtResource("m2")
+dragon = ExtResource("dragon")
 objets = Array[ExtResource("3")]([ExtResource("o0"), ExtResource("o1")])

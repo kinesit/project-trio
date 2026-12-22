@@ -21,11 +21,11 @@ func _jouer() -> void:
 		var n := int(a[0])
 		if a.size() > 2:
 			Partie.equipe.assign(a[2].split(","))
-		_equiper_pour(n)
+		_equiper_pour(Partie.niveau_etape(n))
 		if a.size() > 3:
 			for c in Partie.equipe:
 				Partie.progres[c].niveau = maxi(1, n - 34)
-		Partie.etape_max = n
+		Partie.etape_max = mini(n, Partie.DERNIERE_ETAPE)
 		adresse = 1.0 if a.size() < 4 else 0.1
 		Combat.vitesse_jeu = 10.0
 		await _combattre(n)

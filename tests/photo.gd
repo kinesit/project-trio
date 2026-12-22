@@ -13,14 +13,18 @@ func _go() -> void:
 		Partie.etape = Partie.etape_max
 		for c in Partie.equipe:
 			Partie.progres[c] = {"niveau": Partie.etape, "xp": 30}
-		for i in 16:
-			var o := Partie.tirer_objet(maxi(1, Partie.etape - i * 5), i % 3 == 0)
-			if i < 12:
+		for k in 8:
+			var r := Partie.ajouter_rune(Partie.RUNES.keys()[k % 6], 1 + k % 7)
+			if k < 4:
+				Partie.equiper(r, Partie.equipe[0])
+		for i in 40:
+			var o := Partie.tirer_objet(maxi(1, Partie.etape - i * 2), i % 3 == 0)
+			if i < 24:
 				Partie.equiper(o, Partie.equipe[i % 3])
 	if a[0] == "combat" and a.size() <= 3:
 		Partie.equipe.assign(["roi_des_cartes", "mage", "guerrier"])
 		Reseau.preparer_entrainement()
-	if a.size() > 4:
+	if a.size() > 4 and int(a[4]) >= 0:
 		get_tree().create_timer(0.2).timeout.connect(func() -> void: 
 			if a[0] == "accueil":
 				get_tree().current_scene._survoler(int(a[4]))

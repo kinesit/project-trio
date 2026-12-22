@@ -16,7 +16,9 @@ signal code_pret
 const PORT := 24680
 const MAX_JOUEURS := 3
 ## À augmenter quand les règles changent : deux versions différentes ne peuvent pas jouer ensemble.
-const VERSION := 2
+## Bonus les plus forts qu'un équipement complet peut donner.
+const STATS_MAX := {"degats": 1.3, "pv": 1.3, "vitesse": 0.6, "vol": 0.15, "critique": 0.4, "pa": 2}
+const VERSION := 3
 const LETTRES := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
 ## Vrai pendant une partie à plusieurs.
@@ -108,7 +110,7 @@ func heberger() -> bool:
 		return false
 	multiplayer.multiplayer_peer = p
 	en_ligne = true
-	etape = Partie.etape
+	etape = mini(Partie.etape, Partie.etape_max)
 	joueurs = {1: _presentation()}
 	joueurs_changes.emit()
 	# Demander à la box d'ouvrir le port prend quelques secondes : on le fait à part.
@@ -243,11 +245,14 @@ func _verifier_fiche(f: Variant) -> Dictionary:
 		return {}
 	var objets := []
 	for o in f.get("objets", []):
-		if o is Dictionary and o.get("piece") in Partie.PIECES and str(o.get("modele")).is_valid_identifier() and ResourceLoader.exists("res://donnees/modeles/%s.tres" % o.modele):
+		if o is Dictionary and o.get("piece") in Partie.VISIBLES and str(o.get("modele")).is_valid_identifier() and ResourceLoader.exists("res://donnees/modeles/%s.tres" % o.modele):
 			objets.append({"modele": o.modele, "piece": o.piece, "rarete": clampi(int(o.get("rarete", 0)), 0, 3)})
 	var r := {"classe": f.classe, "niveau": clampi(int(f.get("niveau", 1)), 1, Partie.NIVEAU_MAX), "objets": objets}
-	for p in Partie.PIECES:
-		r[p] = clampf(float(f.get(p, 0.0)), 0.0, 0.3)
+	var s = f.get("stats")
+	r.stats = {}
+	for k in STATS_MAX:
+		r.stats[k] = clampf(float(s.get(k, 0.0)), 0.0, STATS_MAX[k]) if s is Dictionary else 0.0
+	r.stats.pa = int(r.stats.pa)
 	return r
 
 

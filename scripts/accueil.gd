@@ -126,7 +126,7 @@ func _barre() -> void:
 func _detail_de(i: int) -> String:
 	match LIEUX[i].id:
 		"aventure":
-			return "Étape %d, %s" % [Partie.etape, Partie.zone_de(Partie.etape).nom]
+			return "%s, %s" % [Partie.nom_etape(Partie.etape), Partie.zone_de(Partie.etape).nom]
 		"inventaire":
 			var libres := Partie.sac.filter(func(o: Dictionary) -> bool: return not o.porteur).size()
 			return "Équiper tes héros" if libres == 0 else "%d objet%s à équiper" % [libres, "s" if libres > 1 else ""]
@@ -170,10 +170,9 @@ func _ouvrir(i: int) -> void:
 			Partie.onglet = 0
 			Partie.aller("aventure")
 		"inventaire":
-			Partie.onglet = 1
-			Partie.aller("aventure")
+			Partie.aller("inventaire")
 		"sorts":
-			Partie.onglet = 2
+			Partie.onglet = 1
 			Partie.heros_choisi = maxi(_heros_survole, 0)
 			Partie.aller("aventure")
 		"equipe":

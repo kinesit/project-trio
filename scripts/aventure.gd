@@ -4,13 +4,12 @@ extends Node2D
 const PLACES: Array[Vector2] = [Vector2(620, 590), Vector2(385, 640), Vector2(165, 585)]
 const VILLAGE := preload("res://images/fonds/village.webp")
 const PANNEAU := Rect2(806, 84, 450, 612)
-const ONGLETS: Array[String] = ["Étapes", "Inventaire", "Sorts"]
+const ONGLETS: Array[String] = ["Étapes", "Sorts"]
 
 var _onglet := 0
 ## Numéro du héros choisi dans l'équipe.
 var _choisi := 0
 var _zone: Zone
-var _piece := "arme"
 var _heros: Array[Heros2D] = []
 var _etiquettes: Array[Label] = []
 var _fond := Sprite2D.new()
@@ -21,7 +20,8 @@ var _boutons_onglets: Array[Button] = []
 
 
 func _ready() -> void:
-	Partie.etape = clampi(Partie.etape, 1, Partie.etape_max)
+	if not Partie.ouverte(Partie.etape):
+		Partie.etape = Partie.etape_max
 	_zone = Partie.zone_de(Partie.etape)
 	_fond.centered = false
 	add_child(_fond)
@@ -57,6 +57,12 @@ func _ready() -> void:
 		b.pressed.connect(_ouvrir.bind(i))
 		haut.add_child(b)
 		_boutons_onglets.append(b)
+	var inventaire := Style.bouton("Inventaire")
+	inventaire.custom_minimum_size = Vector2(136, 44)
+	inventaire.pressed.connect(func() -> void:
+		Partie.sauver()
+		Partie.aller("inventaire"))
+	haut.add_child(inventaire)
 	_contenu.position = Vector2(18, 74)
 	_contenu.size = Vector2(PANNEAU.size.x - 36, PANNEAU.size.y - 92)
 	_contenu.add_theme_constant_override("separation", 10)
@@ -117,14 +123,12 @@ func _ouvrir(onglet: int) -> void:
 	_fond.texture = _zone.fond if onglet == 0 else VILLAGE
 	_fond.scale = Vector2.ONE * 1280.0 / _fond.texture.get_width()
 	_voile.color.a = 0.32 if onglet == 0 else 0.55
-	_titre.text = [_zone.nom, "Armurerie", "Sorts"][onglet]
+	_titre.text = [_zone.nom, "Sorts"][onglet]
 	_actualiser_heros()
 	match onglet:
 		0:
 			_etapes()
 		1:
-			_equipement()
-		2:
 			_sorts()
 
 
@@ -174,7 +178,20 @@ func _etapes() -> void:
 			Sons.jouer("clic")
 			_ouvrir(0))
 		g.add_child(b)
-	if Partie.etape < _zone.debut or Partie.etape > _zone.fin:
+	var dragon := Partie.DERNIERE_ETAPE + 1 + i
+	var bd := Style.bouton("Dragon", dragon == Partie.etape)
+	bd.custom_minimum_size = Vector2(78, 46)
+	bd.add_theme_font_size_override("font_size", 17)
+	bd.disabled = not Partie.ouverte(dragon)
+	if dragon != Partie.etape and not bd.disabled:
+		bd.add_theme_stylebox_override("normal", Style.boite(Color("7a1f2a"), Color("ff8a5a"), 8))
+	bd.tooltip_text = "Bats d'abord le boss de la zone." if bd.disabled else "Le seul à donner des objets runiques."
+	bd.pressed.connect(func() -> void:
+		Partie.etape = dragon
+		Sons.jouer("clic")
+		_ouvrir(0))
+	g.add_child(bd)
+	if Partie.zone_de(Partie.etape) != _zone:
 		if _zone.debut > Partie.etape_max:
 			_contenu.add_child(_texte("Bats le boss de la zone précédente pour entrer ici.", 18, Style.CLAIR))
 		return
@@ -192,8 +209,8 @@ func _etapes() -> void:
 		monstres.add_child(t)
 		if m.nom not in noms:
 			noms.append(m.nom)
-	var faible := Partie.equipe.any(func(c: String) -> bool: return Partie.niveau_de(c) < Partie.etape - 2)
-	var info := _texte("%s. Niveau conseillé : %d" % [" et ".join(noms), Partie.etape], 17, Color("ff9a7a") if faible else Style.CLAIR)
+	var faible := Partie.equipe.any(func(c: String) -> bool: return Partie.niveau_de(c) < Partie.niveau_etape(Partie.etape) - 2)
+	var info := _texte("%s. Niveau conseillé : %d%s" % [" et ".join(noms), Partie.niveau_etape(Partie.etape), ". Il peut donner un objet runique !" if Partie.est_dragon(Partie.etape) else ""], 17, Color("ff9a7a") if faible else Style.CLAIR)
 	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_contenu.add_child(info)
 	var go := Style.bouton("Combattre", true)
@@ -204,58 +221,6 @@ func _etapes() -> void:
 		Reseau.preparer_solo(Partie.etape)
 		Partie.aller("combat"))
 	_contenu.add_child(go)
-
-
-# ---------- Équipement ----------
-
-func _equipement() -> void:
-	var id := Partie.equipe[_choisi]
-	var niveau := Partie.niveau_de(id)
-	var porte := Partie.porte(id)
-	for p in Partie.PIECES:
-		var o = porte.get(p)
-		var b := Style.bouton("")
-		b.custom_minimum_size.y = 54
-		b.add_theme_stylebox_override("normal", Style.boite(Color(Style.OR, 0.14) if p == _piece else Color(1, 1, 1, 0.05), Style.OR if p == _piece else Color(1, 1, 1, 0.12), 8))
-		var vide: String = {"arme": "Arme", "cape": "Écharpe", "tenue": "Tenue"}[p] + " : aucune"
-		_deux_lignes(b, Partie.nom_objet(o) if o else vide, Partie.texte_bonus(o, niveau) if o else "", Partie.COULEURS_RARETE[o.rarete] if o else Style.PALE)
-		b.pressed.connect(func() -> void:
-			_piece = p
-			Sons.jouer("clic")
-			_ouvrir(1))
-		_contenu.add_child(b)
-	var liste := Partie.sac.filter(func(o: Dictionary) -> bool: return o.piece == _piece)
-	liste.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return Partie.bonus(a, 100) > Partie.bonus(b, 100))
-	_contenu.add_child(_texte("Dans le sac" if liste else "Rien dans le sac pour l'instant. Les monstres laissent tomber un objet à chaque victoire.", 18, Style.CLAIR))
-	var v := _defilant(296)
-	for o in liste:
-		var b := Style.bouton("")
-		b.custom_minimum_size = Vector2(396, 52)
-		var note := Partie.texte_bonus(o, niveau) + ", " + Partie.RARETES[o.rarete]
-		if o.porteur == id:
-			note += ". Clique pour l'enlever"
-		elif o.porteur:
-			note += ". Porté par : %s" % Partie.classe(o.porteur).nom
-		_deux_lignes(b, Partie.nom_objet(o, id), note, Partie.COULEURS_RARETE[o.rarete])
-		b.pressed.connect(func() -> void:
-			Partie.equiper(o, id)
-			Sons.jouer("parade")
-			_heros[_choisi].eclair()
-			_ouvrir(1))
-		v.add_child(b)
-
-
-func _deux_lignes(b: Button, haut: String, bas: String, couleur: Color) -> void:
-	var v := VBoxContainer.new()
-	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	v.offset_left = 14
-	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_theme_constant_override("separation", -3)
-	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(Style.label(haut, 18, couleur))
-	if bas:
-		v.add_child(Style.label(bas, 15, Style.PALE))
-	b.add_child(v)
 
 
 func _defilant(hauteur: float) -> VBoxContainer:

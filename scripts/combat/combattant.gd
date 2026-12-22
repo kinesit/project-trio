@@ -26,6 +26,10 @@ var pv := 1
 var pv_max := 1
 var pa := 0
 var pa_bonus := 0
+## Bonus des objets runiques : PA à chaque tour, part des dégâts rendue en vie, chances de coup critique.
+var pa_runes := 0
+var vol := 0.0
+var critique := 0.0
 var vitesse := 10.0
 var puissance := 1.0
 ## Moment de son prochain tour.
