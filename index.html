@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project Trio</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;800&family=Berkshire+Swash&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head><body><canvas id="c"></canvas>
+<div id="ui"><div id="flash"></div><div id="top"><ol id="order" aria-label="Ordre des tours"></ol><div class="opts"><button id="aid"></button><button id="snd"></button></div></div><div id="banner" role="status"></div><div id="party"></div><div id="menu" hidden></div><div id="defs" hidden><button id="bpar">Parade<small>touche E</small></button><button id="besq">Esquive<small>Espace</small></button></div></div>
+<div id="home" hidden></div><div id="camp" hidden></div>
+<div id="panel"><div><h1>Project Trio</h1><p id="load">Le jeu se charge.</p></div></div>
+<script>addEventListener("error",e=>{if(e.error){const p=document.getElementById("load");if(p)p.textContent="La 3D ne démarre pas sur ce navigateur. Essaie Chrome ou Edge à jour, avec l'accélération matérielle activée."}})</script>
+<!-- L'ordre compte : chaque fichier utilise ceux qui le précèdent. -->
+<script src="lib/three.min.js"></script>
+<script src="js/models.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/game.js"></script>
+</body></html>
