@@ -46,15 +46,24 @@ func _jouer() -> void:
 	Partie.etape_max = 2
 	Partie.explications_vues = false
 	get_tree().current_scene = null
-	get_tree().change_scene_to_file("res://scenes/choix.tscn")
+	get_tree().change_scene_to_file("res://scenes/accueil.tscn")
+	await _scene("accueil")
+	# La taverne, puis l'armurerie, puis le portail, en cliquant sur l'image.
+	await _clic(Vector2(300, 260))
 	await _scene("choix")
 	# Enlève puis remet le Mage.
 	await _clic(Vector2(500, 350))
 	print("équipe à deux, solo fermé : ", get_tree().current_scene._solo.disabled)
 	await _clic(Vector2(500, 350))
-	await _bouton("Jouer seul")
-	await _scene("aventure")
-	await _bouton("Équipement")
+	await _bouton("Valider")
+	await _scene("accueil")
+	await _clic(Vector2(1130, 300))
+	print("inventaire ouvert : ", (await _scene("aventure"))._onglet == 1)
+	await _bouton("Retour au village")
+	await _scene("accueil")
+	await _clic(Vector2(765, 330))
+	print("étapes ouvertes : ", (await _scene("aventure"))._onglet == 0)
+	await _bouton("Inventaire")
 	await _bouton("Sorts")
 	await _bouton("Étapes")
 	await _bouton("2")

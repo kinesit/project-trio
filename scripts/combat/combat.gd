@@ -78,7 +78,7 @@ func _ready() -> void:
 	add_child(interface)
 	interface.preparer(self)
 	Reseau.joueur_parti.connect(_joueur_parti)
-	Reseau.coupe.connect(func(_raison: String) -> void: Partie.aller("choix"))
+	Reseau.coupe.connect(func(_raison: String) -> void: Partie.aller("accueil"))
 	Reseau.vider_tampon()
 	_derouler()
 

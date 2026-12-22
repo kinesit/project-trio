@@ -18,7 +18,11 @@ func _go() -> void:
 			if i < 12:
 				Partie.equiper(o, Partie.equipe[i % 3])
 	if a.size() > 4:
-		get_tree().create_timer(0.2).timeout.connect(func() -> void: get_tree().current_scene._ouvrir(int(a[4])))
+		get_tree().create_timer(0.2).timeout.connect(func() -> void: 
+			if a[0] == "accueil":
+				get_tree().current_scene._survoler(int(a[4]))
+			else:
+				get_tree().current_scene._ouvrir(int(a[4])))
 	get_tree().current_scene = null
 	get_tree().change_scene_to_file("res://scenes/%s.tscn" % a[0])
 	await get_tree().create_timer(float(a[2]) if a.size() > 2 else 0.6).timeout

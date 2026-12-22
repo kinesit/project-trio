@@ -61,7 +61,7 @@ func preparer(c: Combat) -> void:
 			return
 		var ligne := Reseau.en_ligne
 		Reseau.quitter()
-		Partie.aller("choix" if ligne else "aventure"))
+		Partie.aller("accueil" if ligne else "aventure"))
 	_racine.add_child(quitter)
 	_racine.add_child(_fleches)
 	_fleches.draw.connect(_dessiner_fleches)

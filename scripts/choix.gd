@@ -1,5 +1,5 @@
 extends Node2D
-## Premier écran : choisir les classes.
+## La taverne : choisir les trois héros de l'équipe.
 
 const CLASSES := [
 	{"id": "guerrier", "nom": "Guerrier", "texte": "Encaisse et frappe au sabre", "couleur": "c8202f", "x": 14.0, "h": 640.0},
@@ -22,30 +22,35 @@ var _solo: Button
 
 func _ready() -> void:
 	var fond := Sprite2D.new()
-	fond.texture = load("res://images/fonds/menu.webp")
+	fond.texture = load("res://images/fonds/village.webp")
 	fond.centered = false
 	fond.scale = Vector2.ONE * 1280.0 / fond.texture.get_width()
 	add_child(fond)
-	var titre := Style.label("Project Trio", 40, Style.OR, true)
+	var voile := ColorRect.new()
+	voile.color = Color(Style.NUIT, 0.72)
+	voile.size = Vector2(1280, 720)
+	voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(voile)
+	var titre := Style.label("Taverne", 40, Style.OR, true)
 	titre.position = Vector2(44, 20)
 	add_child(titre)
 	var aide := Style.label("Choisis tes trois héros", 22)
-	aide.position = Vector2(360, 34)
+	aide.position = Vector2(290, 34)
 	add_child(aide)
 	choisis.clear()
 	for c in Partie.equipe:
 		choisis.append(CLASSES.find_custom(func(x: Dictionary) -> bool: return x.id == c))
 	for i in CLASSES.size():
 		_bande(i)
-	var solo := Style.bouton("Jouer seul, avec les trois héros", true)
+	var solo := Style.bouton("Valider l'équipe", true)
 	solo.position = Vector2(724, 640)
 	solo.pressed.connect(_jouer)
 	_solo = solo
 	add_child(solo)
-	var multi := Style.bouton("Jouer à plusieurs, un héros chacun")
-	multi.position = Vector2(400, 640)
-	multi.pressed.connect(Partie.aller.bind("salon"))
-	add_child(multi)
+	var retour := Style.bouton("Retour au village")
+	retour.position = Vector2(554, 640)
+	retour.pressed.connect(Partie.aller.bind("accueil"))
+	add_child(retour)
 	_actualiser()
 
 
@@ -101,7 +106,7 @@ func _bande(i: int) -> void:
 func _jouer() -> void:
 	Partie.equipe.assign(choisis.map(func(i: int) -> String: return CLASSES[i].id))
 	Partie.sauver()
-	Partie.aller("aventure")
+	Partie.aller("accueil")
 
 
 func _actualiser() -> void:

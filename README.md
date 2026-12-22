@@ -17,6 +17,7 @@ La partie s'enregistre toute seule sur ton PC après chaque combat.
 
 - 5 points d'action (PA) par tour. Chaque sort en coûte.
 - Quand un monstre attaque, un cercle se referme sur le héros visé. **E** pour parer quand il est doré, **Espace** pour esquiver dès qu'il est vert. Tout parer déclenche une contre-attaque.
+- Le jeu s'ouvre sur le village : le portail mène à l'aventure, l'armurerie à l'inventaire, la taverne au choix de l'équipe, le panneau au jeu à plusieurs. Clique sur un héros pour voir ses sorts.
 - 100 étapes dans 7 zones. Chaque zone finit par un boss.
 - 100 niveaux par classe : 3 sorts au départ, puis un nouveau tous les 10 niveaux.
 - Le Roi des Cartes tire une carte bonus au début de chacun de ses tours (As, Roi, Dame ou Valet), et la plupart de ses sorts dépendent de la chance.

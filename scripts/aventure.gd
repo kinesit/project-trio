@@ -2,8 +2,9 @@ extends Node2D
 ## Entre deux combats : choisir une étape, équiper ses héros, lire leurs sorts.
 
 const PLACES: Array[Vector2] = [Vector2(620, 590), Vector2(385, 640), Vector2(165, 585)]
+const VILLAGE := preload("res://images/fonds/village.webp")
 const PANNEAU := Rect2(806, 84, 450, 612)
-const ONGLETS: Array[String] = ["Étapes", "Équipement", "Sorts"]
+const ONGLETS: Array[String] = ["Étapes", "Inventaire", "Sorts"]
 
 var _onglet := 0
 ## Numéro du héros choisi dans l'équipe.
@@ -13,6 +14,7 @@ var _piece := "arme"
 var _heros: Array[Heros2D] = []
 var _etiquettes: Array[Label] = []
 var _fond := Sprite2D.new()
+var _voile := ColorRect.new()
 var _titre: Label
 var _contenu := VBoxContainer.new()
 var _boutons_onglets: Array[Button] = []
@@ -23,21 +25,23 @@ func _ready() -> void:
 	_zone = Partie.zone_de(Partie.etape)
 	_fond.centered = false
 	add_child(_fond)
-	var voile := ColorRect.new()
-	voile.color = Color(Style.NUIT, 0.32)
-	voile.size = Vector2(1280, 720)
-	voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(voile)
+	_voile.color = Color(Style.NUIT, 0.32)
+	_voile.size = Vector2(1280, 720)
+	_voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_voile)
 	_titre = Style.label("", 36, Style.OR, true)
 	_titre.position = Vector2(36, 18)
 	add_child(_titre)
 	for i in [2, 0, 1]:
 		if i < Partie.equipe.size():
 			_placer_heros(i)
-	var changer := Style.bouton("Changer l'équipe")
-	changer.position = Vector2(1086, 22)
-	changer.pressed.connect(Partie.aller.bind("choix"))
-	add_child(changer)
+	var retour := Style.bouton("Retour au village")
+	retour.add_theme_stylebox_override("normal", Style.boite(Color(Style.NUIT, 0.75), Color(Style.OR, 0.5), 12))
+	retour.position = Vector2(1086, 22)
+	retour.pressed.connect(func() -> void:
+		Partie.sauver()
+		Partie.aller("accueil"))
+	add_child(retour)
 	var cadre := Panel.new()
 	cadre.position = PANNEAU.position
 	cadre.size = PANNEAU.size
@@ -57,7 +61,8 @@ func _ready() -> void:
 	_contenu.size = Vector2(PANNEAU.size.x - 36, PANNEAU.size.y - 92)
 	_contenu.add_theme_constant_override("separation", 10)
 	cadre.add_child(_contenu)
-	_ouvrir(0)
+	_choisi = Partie.heros_choisi
+	_ouvrir(Partie.onglet)
 
 
 func _placer_heros(i: int) -> void:
@@ -107,9 +112,12 @@ func _ouvrir(onglet: int) -> void:
 		_boutons_onglets[i].add_theme_stylebox_override("normal", Style.boite(Color(Style.OR, 0.16) if i == onglet else Color(1, 1, 1, 0.05), Style.OR if i == onglet else Color(Style.OR, 0.25), 8))
 	for n in _contenu.get_children():
 		n.queue_free()
-	_fond.texture = _zone.fond
+	Partie.onglet = onglet
+	Partie.heros_choisi = _choisi
+	_fond.texture = _zone.fond if onglet == 0 else VILLAGE
 	_fond.scale = Vector2.ONE * 1280.0 / _fond.texture.get_width()
-	_titre.text = _zone.nom
+	_voile.color.a = 0.32 if onglet == 0 else 0.55
+	_titre.text = [_zone.nom, "Armurerie", "Sorts"][onglet]
 	_actualiser_heros()
 	match onglet:
 		0:

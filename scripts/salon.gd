@@ -42,7 +42,7 @@ func _afficher() -> void:
 	var retour := _poser(Style.bouton("Quitter"), Vector2(1140, 24)) as Button
 	retour.pressed.connect(func() -> void:
 		Reseau.quitter()
-		Partie.aller("choix"))
+		Partie.aller("accueil"))
 	if not Reseau.en_ligne:
 		_accueil()
 	elif Reseau.joueurs.is_empty():

@@ -25,6 +25,10 @@ var etape_max := 1
 var etape := 1
 var explications_vues := false
 var dernier_jete := {}
+## Onglet que l'écran d'aventure ouvre en arrivant : 0 = étapes, 1 = inventaire, 2 = sorts.
+var onglet := 0
+## Héros montré en premier dans l'inventaire et les sorts.
+var heros_choisi := 0
 var _prochain_id := 1
 var _zones: Array[Zone] = []
 var _classes := {}

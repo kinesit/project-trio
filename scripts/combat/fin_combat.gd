@@ -91,8 +91,16 @@ func _boutons(gagne: bool) -> void:
 	r.custom_minimum_size = Vector2(230, 54)
 	r.pressed.connect(func() -> void:
 		Partie.sauver()
+		Partie.onglet = 0
 		Partie.aller("salon" if Reseau.en_ligne else "aventure"))
 	bas.add_child(r)
+	if not Reseau.en_ligne:
+		var v := Style.bouton("Village")
+		v.custom_minimum_size = Vector2(130, 54)
+		v.pressed.connect(func() -> void:
+			Partie.sauver()
+			Partie.aller("accueil"))
+		bas.add_child(v)
 
 
 # ---------- Gains ----------
