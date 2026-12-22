@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="Zone" format=3]
+
+[ext_resource type="Script" path="res://scripts/donnees/zone.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/donnees/monstre.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/donnees/modele_objet.gd" id="3"]
+[ext_resource type="Texture2D" path="res://images/fonds/cimetiere_chafers.webp" id="4"]
+[ext_resource type="Resource" path="res://donnees/monstres/chafer.tres" id="m0"]
+[ext_resource type="Resource" path="res://donnees/monstres/gelee_dombre.tres" id="m1"]
+[ext_resource type="Resource" path="res://donnees/monstres/seigneur_chafer.tres" id="m2"]
+[ext_resource type="Resource" path="res://donnees/modeles/dos.tres" id="o0"]
+[ext_resource type="Resource" path="res://donnees/modeles/du_neant.tres" id="o1"]
+[ext_resource type="Resource" path="res://donnees/monstres/dragon_os.tres" id="dragon"]
+
+[resource]
+script = ExtResource("1")
+nom = "Le cimetière des Chafers"
+description = "Ici, les ennemis sont des squelettes."
+fond = ExtResource("4")
+couleur = Color(0.6039, 0.4157, 0.8784, 1)
+debut = 43
+fin = 56
+monstres = Array[ExtResource("2")]([ExtResource("m0"), ExtResource("m1")])
+boss = ExtResource("m2")
+dragon = ExtResource("dragon")
+rune = "destin"
+objets = Array[ExtResource("3")]([ExtResource("o0"), ExtResource("o1")])

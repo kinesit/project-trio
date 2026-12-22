@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://bm58k5lknncr1"]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Rayon astral"
+description = "Un rayon d'étoiles frappe la cible."
+nature = 1
+pa = 4
+degats = 46
+animation = 20
+couleur = Color(0.7255, 0.5412, 1, 1)

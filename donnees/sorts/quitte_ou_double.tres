@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Sort" format=3]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Quitte ou double"
+description = "Presque rien ou énormément. À tenter quand on se sent en veine."
+nature = 1
+pa = 3
+cible = 0
+degats = 30
+soin = 0
+vol_de_vie = 0.0
+chance_min = 0.15
+chance_max = 2.3
+etat_au_hasard = false
+animation = 20
+couleur = Color(1, 0.3529, 0.2902, 1)

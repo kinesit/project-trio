@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://nlho571gaybt"]
+
+[ext_resource type="PackedScene" path="res://modeles/objets/banniere_violette.glb" id="1"]
+
+[node name="BanniereViolette" type="Node3D"]
+
+[node name="Modele" parent="." instance=ExtResource("1")]

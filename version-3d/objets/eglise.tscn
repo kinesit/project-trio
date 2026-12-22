@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://dixyrmso6d4bl"]
+
+[ext_resource type="PackedScene" path="res://modeles/objets/eglise.glb" id="1"]
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(7.3, 5, 10.3)
+
+[sub_resource type="BoxShape3D" id="s2"]
+size = Vector3(5.2, 0.7, 2.2)
+
+[node name="Eglise" type="Node3D"]
+
+[node name="Modele" parent="." instance=ExtResource("1")]
+
+[node name="Collision" type="StaticBody3D" parent="."]
+
+[node name="Forme" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+shape = SubResource("s1")
+
+[node name="Forme1" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 6.2)
+shape = SubResource("s2")

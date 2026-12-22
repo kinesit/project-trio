@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="Monstre" format=3 uid="uid://w25ymq5drx3u"]
+
+[ext_resource type="Script" path="res://scripts/donnees/monstre.gd" id="1"]
+[ext_resource type="PackedScene" path="res://monstres/champignard.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/donnees/attaque.gd" id="3"]
+
+[sub_resource type="Resource" id="a0"]
+script = ExtResource("3")
+nom = "Coup de chapeau"
+degats = 32
+rythme = PackedFloat32Array(1.05)
+
+[sub_resource type="Resource" id="a1"]
+script = ExtResource("3")
+nom = "Double rebond"
+rythme = PackedFloat32Array(0.95, 0.7)
+
+[resource]
+script = ExtResource("1")
+nom = "Champignard"
+pv = 195
+modele = ExtResource("2")
+attaques = Array[ExtResource("3")]([SubResource("a0"), SubResource("a1")])

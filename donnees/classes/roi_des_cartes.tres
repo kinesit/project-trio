@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="Classe" format=3]
+
+[ext_resource type="Script" path="res://scripts/donnees/classe.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="3"]
+[ext_resource type="Resource" path="res://donnees/sorts/jet_de_carte.tres" id="s0"]
+[ext_resource type="Resource" path="res://donnees/sorts/carte_piegee.tres" id="s1"]
+[ext_resource type="Resource" path="res://donnees/sorts/carte_de_trefle.tres" id="s2"]
+[ext_resource type="Resource" path="res://donnees/sorts/paire.tres" id="s3"]
+[ext_resource type="Resource" path="res://donnees/sorts/eventail_royal.tres" id="s4"]
+[ext_resource type="Resource" path="res://donnees/sorts/main_volee.tres" id="s5"]
+[ext_resource type="Resource" path="res://donnees/sorts/quitte_ou_double.tres" id="s6"]
+[ext_resource type="Resource" path="res://donnees/sorts/brelan.tres" id="s7"]
+[ext_resource type="Resource" path="res://donnees/sorts/as_de_coeur.tres" id="s8"]
+[ext_resource type="Resource" path="res://donnees/sorts/pluie_de_cartes.tres" id="s9"]
+[ext_resource type="Resource" path="res://donnees/sorts/carre_d_as.tres" id="s10"]
+[ext_resource type="Resource" path="res://donnees/sorts/joker.tres" id="s11"]
+[ext_resource type="Resource" path="res://donnees/sorts/quinte_flush_royale.tres" id="s12"]
+
+[resource]
+script = ExtResource("1")
+nom = "Roi des Cartes"
+description = "Joueur. Compte sur la chance et tire une carte bonus à chaque tour."
+couleur = Color(0.76, 0.23, 0.5, 1)
+pv = 115
+vitesse = 12.0
+arme = "Cartes"
+tenue = "Habit"
+tire_une_carte = true
+sorts = Array[ExtResource("3")]([ExtResource("s0"), ExtResource("s1"), ExtResource("s2"), ExtResource("s3"), ExtResource("s4"), ExtResource("s5"), ExtResource("s6"), ExtResource("s7"), ExtResource("s8"), ExtResource("s9"), ExtResource("s10"), ExtResource("s11"), ExtResource("s12")])

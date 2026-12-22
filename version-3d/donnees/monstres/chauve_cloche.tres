@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="Monstre" format=3 uid="uid://bmprjeyyhjngv"]
+
+[ext_resource type="Script" path="res://scripts/donnees/monstre.gd" id="1"]
+[ext_resource type="PackedScene" path="res://monstres/chauve_cloche.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/donnees/attaque.gd" id="3"]
+
+[sub_resource type="Resource" id="a0"]
+script = ExtResource("3")
+nom = "Piqué traître"
+degats = 30
+rythme = PackedFloat32Array(1.45)
+
+[sub_resource type="Resource" id="a1"]
+script = ExtResource("3")
+nom = "Carillon"
+degats = 12
+rythme = PackedFloat32Array(0.8, 0.5, 0.5)
+
+[sub_resource type="Resource" id="a2"]
+script = ExtResource("3")
+nom = "Cri strident"
+degats = 19
+rythme = PackedFloat32Array(1.2)
+touche_tous = true
+
+[resource]
+script = ExtResource("1")
+nom = "Chauve-cloche"
+vitesse = 15.0
+modele = ExtResource("2")
+attaques = Array[ExtResource("3")]([SubResource("a0"), SubResource("a1"), SubResource("a2")])

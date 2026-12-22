@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Lieu" format=3 uid="uid://mqxh6hk3p3np"]
+
+[ext_resource type="Script" path="res://scripts/donnees/lieu.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "La montagne de glace"
+description = "Du froid, de la neige, et le vent qui hurle."
+place = Vector2(0.71, 0.12)
+couleur = Color(0.8745, 0.9569, 1, 1)

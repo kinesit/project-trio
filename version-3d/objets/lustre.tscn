@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://c2dsmrjq7awgq"]
+
+[ext_resource type="PackedScene" path="res://modeles/objets/lustre.glb" id="1"]
+
+[node name="Lustre" type="Node3D"]
+
+[node name="Modele" parent="." instance=ExtResource("1")]
+
+[node name="Lumiere" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
+light_color = Color(1, 0.7647, 0.4157, 1)
+light_energy = 2.0
+omni_range = 13
+omni_attenuation = 1.2

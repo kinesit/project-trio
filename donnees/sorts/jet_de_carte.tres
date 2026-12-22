@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Sort" format=3]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Jet de carte"
+description = "Une carte lancée. Plus ou moins forte selon la chance."
+nature = 1
+pa = 2
+cible = 0
+degats = 17
+soin = 0
+vol_de_vie = 0.0
+chance_min = 0.75
+chance_max = 1.5
+etat_au_hasard = false
+animation = 24
+couleur = Color(1, 0.7843, 0.3529, 1)

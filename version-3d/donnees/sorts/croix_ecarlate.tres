@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://bbysxprg481nq"]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Croix écarlate"
+description = "Deux coups croisés sur la même cible."
+pa = 4
+degats = 36
+animation = 2
+couleur = Color(1, 0.1216, 0.2392, 1)

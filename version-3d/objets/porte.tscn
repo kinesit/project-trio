@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://5vom7drje64p"]
+
+[ext_resource type="Script" path="res://scripts/exploration/passage.gd" id="1"]
+[ext_resource type="PackedScene" path="res://modeles/objets/porte.glb" id="2"]
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(2.3, 3.2, 0.5)
+
+[node name="Porte" type="Node3D"]
+script = ExtResource("1")
+invite = "Sortir"
+rayon = 2.8
+
+[node name="Modele" parent="." instance=ExtResource("2")]
+
+[node name="Collision" type="StaticBody3D" parent="."]
+
+[node name="Forme" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+shape = SubResource("s1")

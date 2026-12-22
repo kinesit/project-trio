@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="Monstre" format=3 uid="uid://d0l2d8txmaigs"]
+
+[ext_resource type="Script" path="res://scripts/donnees/monstre.gd" id="1"]
+[ext_resource type="PackedScene" path="res://monstres/boulherbe.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/donnees/attaque.gd" id="3"]
+
+[sub_resource type="Resource" id="a0"]
+script = ExtResource("3")
+nom = "Roulade"
+degats = 24
+rythme = PackedFloat32Array(1.1)
+
+[sub_resource type="Resource" id="a1"]
+script = ExtResource("3")
+nom = "Coup de touffe"
+degats = 14
+rythme = PackedFloat32Array(0.9, 0.8)
+
+[resource]
+script = ExtResource("1")
+nom = "Boulherbe"
+pv = 130
+vitesse = 9.0
+modele = ExtResource("2")
+attaques = Array[ExtResource("3")]([SubResource("a0"), SubResource("a1")])

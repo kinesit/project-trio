@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bekjyjcuqkbuj"]
+
+[ext_resource type="Script" path="res://tests/robot.gd" id="1"]
+
+[node name="Robot" type="Node"]
+script = ExtResource("1")

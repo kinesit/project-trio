@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Sort" format=3]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Pluie de cartes"
+description = "Touche tous les ennemis et leur laisse à chacun un état au hasard."
+nature = 1
+pa = 5
+cible = 1
+degats = 33
+soin = 0
+vol_de_vie = 0.0
+chance_min = 0.85
+chance_max = 1.3
+etat_au_hasard = true
+animation = 21
+couleur = Color(1, 0.8118, 0.4157, 1)

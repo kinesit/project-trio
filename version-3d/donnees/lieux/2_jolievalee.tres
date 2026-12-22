@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Lieu" format=3 uid="uid://b10uhmy4y7inf"]
+
+[ext_resource type="Script" path="res://scripts/donnees/lieu.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "La prairie de JolieValée"
+description = "Une prairie remplie d'herbe et très paisible. Enfin, d'habitude."
+scene = "res://scenes/zones/jolievalee.tscn"
+place = Vector2(0.3, 0.42)
+couleur = Color(0.498, 0.7608, 0.302, 1)

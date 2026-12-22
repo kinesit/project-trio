@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://ct5wg74l0ku0h"]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Tourbillon"
+description = "Tournoie et touche tous les ennemis."
+pa = 4
+cible = 1
+degats = 17
+animation = 3
+couleur = Color(1, 0.5412, 0.5882, 1)

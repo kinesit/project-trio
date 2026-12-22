@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://b2pd7u8ddwtpn"]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Tir"
+description = "Une flèche."
+degats = 15
+animation = 10
+couleur = Color(1, 0.9569, 0.8745, 1)

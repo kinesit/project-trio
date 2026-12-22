@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://d4w73q5ern4t"]
+
+[ext_resource type="Script" path="res://scripts/exploration/groupe_monstres.gd" id="1"]
+
+[node name="GroupeMonstres" type="Node3D"]
+script = ExtResource("1")

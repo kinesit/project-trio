@@ -1,0 +1,179 @@
+[gd_scene format=3 uid="uid://c67t0f6vb1fth"]
+
+[ext_resource type="Shader" path="res://materiaux/ciel.gdshader" id="1"]
+[ext_resource type="PackedScene" path="res://objets/sol_herbe.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://objets/chemin.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://objets/colline.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://objets/tour.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://objets/arbre_orange.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://objets/arbre_vert.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://objets/arbre_jaune.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://objets/rocher.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://objets/fleurs.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://objets/herbes.tscn" id="11"]
+
+[sub_resource type="ShaderMaterial" id="s1"]
+shader = ExtResource("1")
+shader_parameter/horizon = null
+shader_parameter/milieu = null
+shader_parameter/haut = null
+shader_parameter/soleil = null
+shader_parameter/direction_soleil = null
+
+[sub_resource type="Sky" id="s2"]
+sky_material = SubResource("s1")
+
+[sub_resource type="Environment" id="s3"]
+background_mode = 2
+sky = SubResource("s2")
+ambient_light_source = 2
+ambient_light_color = Color(0.8471, 0.7686, 0.8, 1)
+ambient_light_energy = 0.5
+
+[node name="Clairiere" type="Node3D"]
+
+[node name="Ambiance" type="WorldEnvironment" parent="."]
+environment = SubResource("s3")
+
+[node name="Soleil" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.75258, 0.47353, -0.4576, 0, 0.69491, 0.71909, 0.6585, -0.54117, 0.52298, 0, 12, 0)
+light_color = Color(1, 0.9412, 0.8118, 1)
+light_energy = 0.62
+shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 40.0
+shadow_bias = 0.05
+
+[node name="Sol" type="Node3D" parent="."]
+
+[node name="Lointain" type="Node3D" parent="."]
+
+[node name="Arbres" type="Node3D" parent="."]
+
+[node name="Details" type="Node3D" parent="."]
+
+[node name="SolHerbe" parent="Sol" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -20)
+
+[node name="SolHerbe2" parent="Sol" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, 0)
+
+[node name="SolHerbe3" parent="Sol" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -20)
+
+[node name="SolHerbe4" parent="Sol" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="SolHerbe5" parent="Sol" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, -20)
+
+[node name="SolHerbe6" parent="Sol" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 0)
+
+[node name="Chemin" parent="Sol" instance=ExtResource("3")]
+transform = Transform3D(3.4, 0, 0, 0, 1, 0, 0, 0, 1.55, 0, 0, 0.2)
+
+[node name="Colline" parent="Lointain" instance=ExtResource("4")]
+transform = Transform3D(17, 0, 0, 0, 17, 0, 0, 0, 17, -26, 0, -42)
+
+[node name="Colline2" parent="Lointain" instance=ExtResource("4")]
+transform = Transform3D(20, 0, 0, 0, 20, 0, 0, 0, 20, 4, 0, -48)
+
+[node name="Colline3" parent="Lointain" instance=ExtResource("4")]
+transform = Transform3D(18, 0, 0, 0, 18, 0, 0, 0, 18, 32, 0, -40)
+
+[node name="Colline4" parent="Lointain" instance=ExtResource("4")]
+transform = Transform3D(9, 0, 0, 0, 9, 0, 0, 0, 9, -14, 0, -27)
+
+[node name="Colline5" parent="Lointain" instance=ExtResource("4")]
+transform = Transform3D(10, 0, 0, 0, 10, 0, 0, 0, 10, 14, 0, -26)
+
+[node name="Colline6" parent="Lointain" instance=ExtResource("4")]
+transform = Transform3D(9, 0, 0, 0, 9, 0, 0, 0, 9, 30, 0, -22)
+
+[node name="Tour" parent="Lointain" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -15)
+
+[node name="ArbreOrange" parent="Arbres" instance=ExtResource("6")]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -9.5, 0, -4)
+
+[node name="ArbreVert" parent="Arbres" instance=ExtResource("7")]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, -7, 0, -8)
+
+[node name="ArbreJaune" parent="Arbres" instance=ExtResource("8")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -2.5, 0, -9.5)
+
+[node name="ArbreOrange2" parent="Arbres" instance=ExtResource("6")]
+transform = Transform3D(1.35, 0, 0, 0, 1.35, 0, 0, 0, 1.35, 2.6, 0, -10)
+
+[node name="ArbreVert2" parent="Arbres" instance=ExtResource("7")]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 10, 0, -6)
+
+[node name="ArbreJaune2" parent="Arbres" instance=ExtResource("8")]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 13, 0, -2.5)
+
+[node name="ArbreOrange3" parent="Arbres" instance=ExtResource("6")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -13, 0, -1)
+
+[node name="ArbreVert3" parent="Arbres" instance=ExtResource("7")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -12, 0, -9)
+
+[node name="ArbreJaune3" parent="Arbres" instance=ExtResource("8")]
+transform = Transform3D(1.9, 0, 0, 0, 1.9, 0, 0, 0, 1.9, 15, 0, -9)
+
+[node name="Rocher" parent="Details" instance=ExtResource("9")]
+transform = Transform3D(0.52164, 0, -0.29647, 0, 0.6, 0, 0.29647, 0, 0.52164, -6.8, 0, -3.2)
+
+[node name="Rocher2" parent="Details" instance=ExtResource("9")]
+transform = Transform3D(0.57101, 0, 0.40491, 0, 0.7, 0, -0.40491, 0, 0.57101, 6.9, 0, -3.4)
+
+[node name="Rocher3" parent="Details" instance=ExtResource("9")]
+transform = Transform3D(-0.25964, 0, 0.4273, 0, 0.5, 0, -0.4273, 0, -0.25964, 8.4, 0, 2.4)
+
+[node name="Rocher4" parent="Details" instance=ExtResource("9")]
+transform = Transform3D(-0.3733, 0, -0.40392, 0, 0.55, 0, 0.40392, 0, -0.3733, -8.6, 0, 2.6)
+
+[node name="Fleurs" parent="Details" instance=ExtResource("10")]
+transform = Transform3D(-0.72206, 0, -0.69183, 0, 1, 0, 0.69183, 0, -0.72206, -4.5803, 0, -6.1898)
+
+[node name="Herbes" parent="Details" instance=ExtResource("11")]
+transform = Transform3D(-0.58375, 0, 0.81193, 0, 1, 0, -0.81193, 0, -0.58375, -11.117, 0, -1.5694)
+
+[node name="Herbes2" parent="Details" instance=ExtResource("11")]
+transform = Transform3D(0.9748, 0, 0.22308, 0, 1, 0, -0.22308, 0, 0.9748, -11.492, 0, -1.9108)
+
+[node name="Herbes3" parent="Details" instance=ExtResource("11")]
+transform = Transform3D(0.8555, 0, 0.5178, 0, 1, 0, -0.5178, 0, 0.8555, -1.7252, 0, -7.1617)
+
+[node name="Herbes4" parent="Details" instance=ExtResource("11")]
+transform = Transform3D(-0.81213, 0, -0.58348, 0, 1, 0, 0.58348, 0, -0.81213, -9.7811, 0, -5.3211)
+
+[node name="Herbes5" parent="Details" instance=ExtResource("11")]
+transform = Transform3D(-0.7238, 0, 0.69002, 0, 1, 0, -0.69002, 0, -0.7238, 11.64, 0, -1.0748)
+
+[node name="Herbes6" parent="Details" instance=ExtResource("11")]
+transform = Transform3D(0.42451, 0, -0.90542, 0, 1, 0, 0.90542, 0, 0.42451, 12.383, 0, -7.441)
+
+[node name="Fleurs2" parent="Details" instance=ExtResource("10")]
+transform = Transform3D(0.76047, 0, 0.64937, 0, 1, 0, -0.64937, 0, 0.76047, -5.4702, 0, -6.2689)
+
+[node name="Herbes7" parent="Details" instance=ExtResource("11")]
+transform = Transform3D(-0.77004, 0, -0.63799, 0, 1, 0, 0.63799, 0, -0.77004, -8.3011, 0, -1.0208)
+
+[node name="Fleurs3" parent="Details" instance=ExtResource("10")]
+transform = Transform3D(0.32881, 0, 0.9444, 0, 1, 0, -0.9444, 0, 0.32881, -11.367, 0, -7.2848)
+
+[node name="Herbes8" parent="Details" instance=ExtResource("11")]
+transform = Transform3D(0.053862, 0, -0.99855, 0, 1, 0, 0.99855, 0, 0.053862, -1.2172, 0, -4.4028)
+
+[node name="Fleurs4" parent="Details" instance=ExtResource("10")]
+transform = Transform3D(-0.95386, 0, -0.30025, 0, 1, 0, 0.30025, 0, -0.95386, 5.1739, 0, -5.0708)
+
+[node name="Herbes9" parent="Details" instance=ExtResource("11")]
+transform = Transform3D(0.92023, 0, -0.39139, 0, 1, 0, 0.39139, 0, 0.92023, 5.9656, 0, -4.5447)
+
+[node name="Herbes10" parent="Details" instance=ExtResource("11")]
+transform = Transform3D(-0.16873, 0, -0.98566, 0, 1, 0, 0.98566, 0, -0.16873, -9.9303, 0, -2.9825)
+
+[node name="Fleurs5" parent="Details" instance=ExtResource("10")]
+transform = Transform3D(0.97246, 0, 0.23308, 0, 1, 0, -0.23308, 0, 0.97246, -9.0484, 0, -2.1324)

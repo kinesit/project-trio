@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://7m6qebwi2cfj"]
+
+[ext_resource type="Script" path="res://scripts/personnage.gd" id="1"]
+[ext_resource type="PackedScene" path="res://modeles/monstres/champignard.glb" id="2"]
+
+[node name="Champignard" type="Node3D"]
+script = ExtResource("1")
+pose_repos = "aucune"
+hauteur = 1.6
+
+[node name="Corps" parent="." instance=ExtResource("2")]

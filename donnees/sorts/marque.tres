@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://cqwk32tqjoilq"]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Marque"
+description = "La cible subit 20 % de dégâts en plus. Un coup du Guerrier déclenche alors un combo."
+pa = 1
+etat = 4
+animation = 13
+couleur = Color(1, 0.2314, 0.4157, 1)

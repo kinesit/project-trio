@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="Zone" format=3]
+
+[ext_resource type="Script" path="res://scripts/donnees/zone.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/donnees/monstre.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/donnees/modele_objet.gd" id="3"]
+[ext_resource type="Texture2D" path="res://images/fonds/desert_desertique.webp" id="4"]
+[ext_resource type="Resource" path="res://donnees/monstres/momie_des_dunes.tres" id="m0"]
+[ext_resource type="Resource" path="res://donnees/monstres/golem_de_sable.tres" id="m1"]
+[ext_resource type="Resource" path="res://donnees/monstres/pharaon_des_sables.tres" id="m2"]
+[ext_resource type="Resource" path="res://donnees/modeles/de_braise.tres" id="o0"]
+[ext_resource type="Resource" path="res://donnees/modeles/du_soleil.tres" id="o1"]
+[ext_resource type="Resource" path="res://donnees/monstres/dragon_feu.tres" id="dragon"]
+
+[resource]
+script = ExtResource("1")
+nom = "Le Désert Désertique"
+description = "Du sable, puis encore du sable."
+fond = ExtResource("4")
+couleur = Color(1, 0.7529, 0.4392, 1)
+debut = 86
+fin = 100
+monstres = Array[ExtResource("2")]([ExtResource("m0"), ExtResource("m1")])
+boss = ExtResource("m2")
+dragon = ExtResource("dragon")
+rune = "force"
+objets = Array[ExtResource("3")]([ExtResource("o0"), ExtResource("o1")])

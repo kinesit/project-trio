@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="Relique" format=3 uid="uid://rkc7pima6xon"]
+
+[ext_resource type="Script" path="res://scripts/donnees/relique.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Relique de JolieValée"
+description = "Son pouvoir protège toute l'équipe : +15 % de points de vie."
+bonus_pv = 0.15

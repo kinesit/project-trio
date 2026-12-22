@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Sort" format=3]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Carte piégée"
+description = "Laisse un état au hasard : Brisé, En feu, Ralenti ou Ensablé."
+nature = 1
+pa = 3
+cible = 0
+degats = 20
+soin = 0
+vol_de_vie = 0.0
+chance_min = 1.0
+chance_max = 1.0
+etat_au_hasard = true
+animation = 24
+couleur = Color(1, 0.4157, 0.5412, 1)

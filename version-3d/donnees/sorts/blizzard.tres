@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://bsaic46ft4nj5"]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Blizzard"
+description = "Enferme tous les ennemis dans la neige et les retarde."
+nature = 1
+pa = 5
+cible = 1
+degats = 33
+etat = 3
+animation = 18
+couleur = Color(0.7059, 0.9373, 1, 1)

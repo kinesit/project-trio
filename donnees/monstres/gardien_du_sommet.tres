@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="Monstre" format=3]
+
+[ext_resource type="Script" path="res://scripts/donnees/monstre.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/donnees/attaque.gd" id="2"]
+[ext_resource type="Texture2D" path="res://images/monstres/gardien_du_sommet.png" id="3"]
+
+[sub_resource type="Resource" id="a0"]
+script = ExtResource("2")
+nom = "Chute du sommet"
+degats = 31
+rythme = PackedFloat32Array(1.4)
+
+[sub_resource type="Resource" id="a1"]
+script = ExtResource("2")
+nom = "Ailes de pierre"
+degats = 13
+rythme = PackedFloat32Array(0.9, 0.4, 0.4, 0.8)
+
+[sub_resource type="Resource" id="a2"]
+script = ExtResource("2")
+nom = "Tremblement"
+degats = 19
+rythme = PackedFloat32Array(1.2, 0.8)
+touche_tous = true
+
+[sub_resource type="Resource" id="a3"]
+script = ExtResource("2")
+nom = "Colère du mont"
+degats = 16
+rythme = PackedFloat32Array(1.0, 0.35, 0.35)
+si_blesse = true
+
+[resource]
+script = ExtResource("1")
+nom = "Gardien du sommet"
+image = ExtResource("3")
+pv = 500
+vitesse = 9.0
+taille = 345.0
+boss = true
+attaques = Array[ExtResource("2")]([SubResource("a0"), SubResource("a1"), SubResource("a2"), SubResource("a3")])

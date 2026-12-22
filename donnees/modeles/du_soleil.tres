@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ModeleObjet" format=3]
+
+[ext_resource type="Script" path="res://scripts/donnees/modele_objet.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "du soleil"
+arme = Color(1, 0.8235, 0.2902, 1)
+cape = Color(0.9725, 0.6902, 0.1255, 1)
+tenue = Color(0.9412, 0.6588, 0.2196, 1)

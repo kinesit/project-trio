@@ -1,0 +1,58 @@
+[gd_scene format=3 uid="uid://cemys7dbj3o87"]
+
+[ext_resource type="Script" path="res://scripts/exploration/zone.gd" id="1"]
+[ext_resource type="Shader" path="res://materiaux/ciel.gdshader" id="2"]
+[ext_resource type="PackedScene" path="res://objets/sol_herbe.tscn" id="3"]
+
+[sub_resource type="ShaderMaterial" id="s1"]
+shader = ExtResource("2")
+shader_parameter/horizon = null
+shader_parameter/milieu = null
+shader_parameter/haut = null
+shader_parameter/soleil = null
+shader_parameter/direction_soleil = null
+
+[sub_resource type="Sky" id="s2"]
+sky_material = SubResource("s1")
+
+[sub_resource type="Environment" id="s3"]
+background_mode = 2
+sky = SubResource("s2")
+ambient_light_source = 2
+ambient_light_color = Color(0.8471, 0.7686, 0.8, 1)
+ambient_light_energy = 0.5
+
+[node name="ZoneVide" type="Node3D"]
+script = ExtResource("1")
+nom = "Nouvelle zone"
+
+[node name="Ambiance" type="WorldEnvironment" parent="."]
+environment = SubResource("s3")
+
+[node name="Soleil" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.75258, 0.47353, -0.4576, 0, 0.69491, 0.71909, 0.6585, -0.54117, 0.52298, 0, 12, 0)
+light_color = Color(1, 0.9412, 0.8118, 1)
+light_energy = 0.62
+shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 45.0
+shadow_bias = 0.05
+
+[node name="Depart" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 6)
+
+[node name="Sol" type="Node3D" parent="."]
+
+[node name="Decor" type="Node3D" parent="."]
+
+[node name="SolHerbe" parent="Sol" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -10)
+
+[node name="SolHerbe2" parent="Sol" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 10)
+
+[node name="SolHerbe3" parent="Sol" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -10)
+
+[node name="SolHerbe4" parent="Sol" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 10)

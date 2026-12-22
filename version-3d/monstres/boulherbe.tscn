@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://cclq6geiknvkv"]
+
+[ext_resource type="Script" path="res://scripts/personnage.gd" id="1"]
+[ext_resource type="PackedScene" path="res://modeles/monstres/boulherbe.glb" id="2"]
+
+[node name="Boulherbe" type="Node3D"]
+script = ExtResource("1")
+pose_repos = "aucune"
+hauteur = 1.6
+
+[node name="Corps" parent="." instance=ExtResource("2")]

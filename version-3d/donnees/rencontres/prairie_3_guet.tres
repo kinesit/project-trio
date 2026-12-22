@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Rencontre" format=3 uid="uid://tn5w8qe75qtx"]
+
+[ext_resource type="Script" path="res://scripts/donnees/rencontre.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/donnees/monstre.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/decors/prairie.tscn" id="3"]
+[ext_resource type="Resource" path="res://donnees/monstres/bandit.tres" id="4"]
+
+[resource]
+script = ExtResource("1")
+nom = "Les guetteurs de Hak"
+monstres = Array[ExtResource("2")]([ExtResource("4"), ExtResource("4")])
+niveau_conseille = 2
+force_pv = 1.1
+force_degats = 1.25
+xp = 120
+pieces = 30
+decor = ExtResource("3")

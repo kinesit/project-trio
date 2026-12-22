@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Lieu" format=3 uid="uid://1kb3o3ux37al"]
+
+[ext_resource type="Script" path="res://scripts/donnees/lieu.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Le cimetière des Chafers"
+description = "Ici, les ennemis sont des squelettes."
+place = Vector2(0.6, 0.38)
+couleur = Color(0.5412, 0.498, 0.6588, 1)

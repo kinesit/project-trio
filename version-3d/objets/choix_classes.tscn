@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://b0pqsn8cx7sts"]
+
+[ext_resource type="Script" path="res://scripts/exploration/choix_classes.gd" id="1"]
+[ext_resource type="PackedScene" path="res://modeles/objets/estrade.glb" id="2"]
+
+[sub_resource type="CylinderShape3D" id="s1"]
+height = 1.6
+radius = 1.5
+
+[node name="ChoixClasses" type="Node3D"]
+script = ExtResource("1")
+invite = "Choisir les classes de l'équipe"
+rayon = 3.4
+
+[node name="Modele" parent="." instance=ExtResource("2")]
+
+[node name="Collision" type="StaticBody3D" parent="."]
+
+[node name="Forme" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1.35, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("s1")
+
+[node name="Enseigne" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.35, 0)
+billboard = 1
+pixel_size = 0.006
+text = "Choisir l'équipe"
+font_size = 72
+outline_size = 22
+modulate = Color(1, 0.8275, 0.3608, 1)
+outline_modulate = Color(0.1725, 0.09412, 0.2196, 1)

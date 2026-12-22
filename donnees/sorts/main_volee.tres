@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Sort" format=3]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Main volée"
+description = "Vole la vie de sa cible."
+nature = 1
+pa = 3
+cible = 0
+degats = 22
+soin = 0
+vol_de_vie = 0.6
+chance_min = 0.8
+chance_max = 1.4
+etat_au_hasard = false
+animation = 8
+couleur = Color(0.8784, 0.3529, 0.6039, 1)

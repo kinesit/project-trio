@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="Monstre" format=3]
+
+[ext_resource type="Script" path="res://scripts/donnees/monstre.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/donnees/attaque.gd" id="2"]
+[ext_resource type="Texture2D" path="res://images/monstres/gelee_des_vagues.png" id="3"]
+
+[sub_resource type="Resource" id="a0"]
+script = ExtResource("2")
+nom = "Vague"
+degats = 15
+rythme = PackedFloat32Array(1.1)
+
+[sub_resource type="Resource" id="a1"]
+script = ExtResource("2")
+nom = "Ressac"
+degats = 11
+rythme = PackedFloat32Array(0.9, 0.8)
+
+[resource]
+script = ExtResource("1")
+nom = "Gelée des vagues"
+image = ExtResource("3")
+pv = 100
+vitesse = 9.0
+taille = 170.0
+attaques = Array[ExtResource("2")]([SubResource("a0"), SubResource("a1")])

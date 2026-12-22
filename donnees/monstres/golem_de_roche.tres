@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="Monstre" format=3]
+
+[ext_resource type="Script" path="res://scripts/donnees/monstre.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/donnees/attaque.gd" id="2"]
+[ext_resource type="Texture2D" path="res://images/monstres/golem_de_roche.png" id="3"]
+
+[sub_resource type="Resource" id="a0"]
+script = ExtResource("2")
+nom = "Éboulement"
+degats = 22
+rythme = PackedFloat32Array(1.35)
+
+[sub_resource type="Resource" id="a1"]
+script = ExtResource("2")
+nom = "Coups de roc"
+degats = 13
+rythme = PackedFloat32Array(1.0, 0.7)
+
+[resource]
+script = ExtResource("1")
+nom = "Golem de roche"
+image = ExtResource("3")
+pv = 150
+vitesse = 7.0
+taille = 225.0
+attaques = Array[ExtResource("2")]([SubResource("a0"), SubResource("a1")])

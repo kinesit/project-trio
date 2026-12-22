@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://d5rvgkqjen7n"]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Flèche de braise"
+description = "Une flèche qui enflamme la cible."
+pa = 3
+degats = 28
+etat = 2
+animation = 10
+couleur = Color(1, 0.6039, 0.2353, 1)

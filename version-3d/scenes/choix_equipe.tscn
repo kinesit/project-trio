@@ -1,0 +1,139 @@
+[gd_scene format=3 uid="uid://4dmbqsa3q4cf"]
+
+[ext_resource type="Script" path="res://scripts/exploration/choix_equipe.gd" id="1"]
+
+[sub_resource type="World3D" id="s2"]
+
+[sub_resource type="Environment" id="s1"]
+background_mode = 1
+background_color = Color(0.2157, 0.1255, 0.2824, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.85, 0.72, 0.78, 1)
+ambient_light_energy = 0.7
+
+[node name="ChoixEquipe" type="CanvasLayer"]
+script = ExtResource("1")
+layer = 5
+
+[node name="Fond" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.09, 0.04, 0.13, 0.6)
+
+[node name="Panneau" type="PanelContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = 24.0
+offset_right = -40.0
+offset_bottom = -24.0
+
+[node name="V" type="VBoxContainer" parent="Panneau"]
+theme_override_constants/separation = 12
+
+[node name="Titre" type="Label" parent="Panneau/V"]
+theme_type_variation = &"Titre"
+theme_override_font_sizes/font_size = 34
+text = "Choisir l'équipe"
+
+[node name="H" type="HBoxContainer" parent="Panneau/V"]
+size_flags_vertical = 3
+theme_override_constants/separation = 18
+
+[node name="Classes" type="VBoxContainer" parent="Panneau/V/H"]
+unique_name_in_owner = true
+theme_override_constants/separation = 10
+
+[node name="Milieu" type="VBoxContainer" parent="Panneau/V/H"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="Vue" type="SubViewportContainer" parent="Panneau/V/H/Milieu"]
+size_flags_vertical = 3
+stretch = true
+
+[node name="Rendu" type="SubViewport" parent="Panneau/V/H/Milieu/Vue"]
+own_world_3d = true
+world_3d = SubResource("s2")
+msaa_3d = 2
+handle_input_locally = false
+
+[node name="Ambiance" type="WorldEnvironment" parent="Panneau/V/H/Milieu/Vue/Rendu"]
+environment = SubResource("s1")
+
+[node name="Lumiere" type="DirectionalLight3D" parent="Panneau/V/H/Milieu/Vue/Rendu"]
+rotation = Vector3(-0.7, 0.5, 0)
+
+[node name="Camera" type="Camera3D" parent="Panneau/V/H/Milieu/Vue/Rendu"]
+transform = Transform3D(1, 0, 0, 0, 0.99756, 0.06976, 0, -0.06976, 0.99756, 0, 1.75, 6.2)
+fov = 32.0
+
+[node name="Socle" type="Node3D" parent="Panneau/V/H/Milieu/Vue/Rendu"]
+unique_name_in_owner = true
+
+[node name="Aide" type="Label" parent="Panneau/V/H/Milieu"]
+text = "Où mettre cette classe ? La place 1 mène la marche."
+horizontal_alignment = 1
+
+[node name="Places" type="HBoxContainer" parent="Panneau/V/H/Milieu"]
+unique_name_in_owner = true
+theme_override_constants/separation = 10
+
+[node name="Place1" type="Button" parent="Panneau/V/H/Milieu/Places"]
+custom_minimum_size = Vector2(0, 62)
+size_flags_horizontal = 3
+
+[node name="Place2" type="Button" parent="Panneau/V/H/Milieu/Places"]
+custom_minimum_size = Vector2(0, 62)
+size_flags_horizontal = 3
+
+[node name="Place3" type="Button" parent="Panneau/V/H/Milieu/Places"]
+custom_minimum_size = Vector2(0, 62)
+size_flags_horizontal = 3
+
+[node name="Fiche" type="VBoxContainer" parent="Panneau/V/H"]
+custom_minimum_size = Vector2(430, 0)
+theme_override_constants/separation = 6
+
+[node name="Nom" type="Label" parent="Panneau/V/H/Fiche"]
+unique_name_in_owner = true
+theme_type_variation = &"Titre"
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(1, 0.8275, 0.3608, 1)
+
+[node name="Description" type="Label" parent="Panneau/V/H/Fiche"]
+unique_name_in_owner = true
+autowrap_mode = 3
+
+[node name="Chiffres" type="Label" parent="Panneau/V/H/Fiche"]
+unique_name_in_owner = true
+
+[node name="Progres" type="ProgressBar" parent="Panneau/V/H/Fiche"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 10)
+show_percentage = false
+
+[node name="Defile" type="ScrollContainer" parent="Panneau/V/H/Fiche"]
+unique_name_in_owner = true
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Sorts" type="VBoxContainer" parent="Panneau/V/H/Fiche/Defile"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_override_constants/separation = 9
+
+[node name="Bas" type="HBoxContainer" parent="Panneau/V"]
+theme_override_constants/separation = 16
+
+[node name="Essai" type="CheckButton" parent="Panneau/V/Bas"]
+unique_name_in_owner = true
+size_flags_horizontal = 2
+text = "Mode essai : tout le monde au niveau 100, sans gagner d'expérience"
+
+[node name="Fermer" type="Button" parent="Panneau/V/Bas"]
+unique_name_in_owner = true
+theme_type_variation = &"Principal"
+text = "C'est parti"

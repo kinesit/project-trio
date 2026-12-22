@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://tdo1f44q6shb"]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Pluie de météores"
+description = "Des météores enflamment tous les ennemis."
+nature = 1
+pa = 5
+cible = 1
+degats = 40
+etat = 2
+animation = 21
+couleur = Color(1, 0.5412, 0.2353, 1)

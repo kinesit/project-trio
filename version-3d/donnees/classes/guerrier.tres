@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="Classe" format=3 uid="uid://gqi2bbhro61d"]
+
+[ext_resource type="Script" path="res://scripts/donnees/classe.gd" id="1"]
+[ext_resource type="PackedScene" path="res://personnages/guerrier.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="3"]
+[ext_resource type="Resource" path="res://donnees/sorts/frappe.tres" id="4"]
+[ext_resource type="Resource" path="res://donnees/sorts/brise_garde.tres" id="5"]
+[ext_resource type="Resource" path="res://donnees/sorts/rempart.tres" id="6"]
+[ext_resource type="Resource" path="res://donnees/sorts/croix_ecarlate.tres" id="7"]
+[ext_resource type="Resource" path="res://donnees/sorts/tourbillon.tres" id="8"]
+[ext_resource type="Resource" path="res://donnees/sorts/pas_de_l_ombre.tres" id="9"]
+[ext_resource type="Resource" path="res://donnees/sorts/second_souffle.tres" id="10"]
+[ext_resource type="Resource" path="res://donnees/sorts/fente_ecarlate.tres" id="11"]
+[ext_resource type="Resource" path="res://donnees/sorts/onde_de_choc.tres" id="12"]
+[ext_resource type="Resource" path="res://donnees/sorts/bastion.tres" id="13"]
+[ext_resource type="Resource" path="res://donnees/sorts/croix_du_lion.tres" id="14"]
+[ext_resource type="Resource" path="res://donnees/sorts/seisme.tres" id="15"]
+[ext_resource type="Resource" path="res://donnees/sorts/lame_du_dragon.tres" id="16"]
+
+[resource]
+script = ExtResource("1")
+nom = "Guerrier"
+description = "Résistant. Protège l'équipe et frappe fort."
+couleur = Color(0.8471, 0.2039, 0.1686, 1)
+pv = 150
+vitesse = 9.0
+modele = ExtResource("2")
+sorts = Array[ExtResource("3")]([ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("16")])

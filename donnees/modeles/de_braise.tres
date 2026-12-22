@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ModeleObjet" format=3]
+
+[ext_resource type="Script" path="res://scripts/donnees/modele_objet.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "de braise"
+arme = Color(1, 0.4157, 0.1176, 1)
+cape = Color(0.9412, 0.2902, 0.102, 1)
+tenue = Color(0.8784, 0.2902, 0.1569, 1)

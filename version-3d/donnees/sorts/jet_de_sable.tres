@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://d0umvltqqbu10"]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Jet de sable"
+description = "Ensable la cible : elle fait 15 % de dégâts en moins. Un sort du Mage déclenche alors un combo."
+nature = 1
+pa = 3
+degats = 19
+etat = 5
+animation = 5
+couleur = Color(0.9098, 0.7608, 0.4784, 1)

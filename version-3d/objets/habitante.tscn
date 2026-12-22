@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://cyc633mawqej8"]
+
+[ext_resource type="Script" path="res://scripts/exploration/parle.gd" id="1"]
+[ext_resource type="PackedScene" path="res://personnages/villageoise.tscn" id="2"]
+
+[sub_resource type="CylinderShape3D" id="s1"]
+radius = 0.4
+
+[node name="Habitante" type="Node3D"]
+script = ExtResource("1")
+invite = "Parler"
+nom = "Habitante"
+
+[node name="Personnage" parent="." instance=ExtResource("2")]
+
+[node name="Collision" type="StaticBody3D" parent="."]
+
+[node name="Forme" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("s1")

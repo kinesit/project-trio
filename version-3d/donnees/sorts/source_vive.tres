@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://cso1foeb0jykd"]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Source vive"
+description = "Soigne toute l'équipe."
+nature = 1
+pa = 4
+cible = 5
+soin = 29
+animation = 14
+couleur = Color(0.498, 0.9412, 0.7529, 1)

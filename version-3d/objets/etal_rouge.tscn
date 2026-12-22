@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://cbxeslqig5xbi"]
+
+[ext_resource type="PackedScene" path="res://modeles/objets/etal_rouge.glb" id="1"]
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(3.8, 2.4, 1.9)
+
+[node name="EtalRouge" type="Node3D"]
+
+[node name="Modele" parent="." instance=ExtResource("1")]
+
+[node name="Collision" type="StaticBody3D" parent="."]
+
+[node name="Forme" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("s1")

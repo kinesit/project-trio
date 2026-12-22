@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://dau6n7orpw6p0"]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Frappe"
+description = "Un coup rapide."
+degats = 16
+couleur = Color(1, 0.2314, 0.3059, 1)

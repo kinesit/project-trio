@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="Rencontre" format=3 uid="uid://dsyf7i4xfcedx"]
+
+[ext_resource type="Script" path="res://scripts/donnees/rencontre.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/donnees/monstre.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/decors/prairie.tscn" id="3"]
+[ext_resource type="Resource" path="res://donnees/monstres/bandit.tres" id="4"]
+[ext_resource type="Resource" path="res://donnees/monstres/chef_bandit.tres" id="5"]
+[ext_resource type="Resource" path="res://donnees/reliques/jolievalee.tres" id="6"]
+
+[resource]
+script = ExtResource("1")
+nom = "Le bras droit de Hak"
+monstres = Array[ExtResource("2")]([ExtResource("5"), ExtResource("4")])
+niveau_conseille = 3
+force_pv = 1.15
+force_degats = 1.15
+xp = 200
+pieces = 80
+relique = ExtResource("6")
+orateur = "Le bras droit de Hak"
+dialogue = "Aïe... Gardez-la, votre relique. Ça ne changera rien.
+Hak sait déjà où sont les autres. Quand il les aura toutes, il régnera sur le monde entier !
+Il a pris la mer. Vous ne le rattraperez jamais, par la Mer Tubuleuse..."
+decor = ExtResource("3")

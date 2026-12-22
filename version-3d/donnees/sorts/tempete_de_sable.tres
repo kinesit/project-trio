@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://cw3w7dj30lfdh"]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Tempête de sable"
+description = "Une tempête ensable tous les ennemis."
+nature = 1
+pa = 5
+cible = 1
+degats = 39
+etat = 5
+animation = 18
+couleur = Color(0.8784, 0.7059, 0.4157, 1)

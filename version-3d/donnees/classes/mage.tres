@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="Classe" format=3 uid="uid://cc4hoaxcgiljv"]
+
+[ext_resource type="Script" path="res://scripts/donnees/classe.gd" id="1"]
+[ext_resource type="PackedScene" path="res://personnages/mage.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="3"]
+[ext_resource type="Resource" path="res://donnees/sorts/trait_d_arcane.tres" id="4"]
+[ext_resource type="Resource" path="res://donnees/sorts/boule_de_feu.tres" id="5"]
+[ext_resource type="Resource" path="res://donnees/sorts/givre.tres" id="6"]
+[ext_resource type="Resource" path="res://donnees/sorts/foudre.tres" id="7"]
+[ext_resource type="Resource" path="res://donnees/sorts/siphon.tres" id="8"]
+[ext_resource type="Resource" path="res://donnees/sorts/neant.tres" id="9"]
+[ext_resource type="Resource" path="res://donnees/sorts/lance_de_glace.tres" id="10"]
+[ext_resource type="Resource" path="res://donnees/sorts/mur_de_flammes.tres" id="11"]
+[ext_resource type="Resource" path="res://donnees/sorts/clair_de_lune.tres" id="12"]
+[ext_resource type="Resource" path="res://donnees/sorts/rayon_astral.tres" id="13"]
+[ext_resource type="Resource" path="res://donnees/sorts/blizzard.tres" id="14"]
+[ext_resource type="Resource" path="res://donnees/sorts/pluie_de_meteores.tres" id="15"]
+[ext_resource type="Resource" path="res://donnees/sorts/eclipse.tres" id="16"]
+
+[resource]
+script = ExtResource("1")
+nom = "Mage"
+description = "Fragile. Feu, glace, foudre et étoiles."
+couleur = Color(0.5412, 0.3882, 0.902, 1)
+pv = 90
+vitesse = 11.0
+modele = ExtResource("2")
+sorts = Array[ExtResource("3")]([ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("16")])

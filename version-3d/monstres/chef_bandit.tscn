@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://dogrb2xn13gbw"]
+
+[ext_resource type="Script" path="res://scripts/personnage.gd" id="1"]
+[ext_resource type="PackedScene" path="res://modeles/monstres/chef_bandit.glb" id="2"]
+
+[node name="ChefBandit" type="Node3D"]
+script = ExtResource("1")
+pose_repos = "guerrier"
+hauteur = 3.3
+
+[node name="Corps" parent="." instance=ExtResource("2")]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 0, 0, 0)

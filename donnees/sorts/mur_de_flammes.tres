@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://wdk12nf3q5rk"]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Mur de flammes"
+description = "Enflamme tous les ennemis."
+nature = 1
+pa = 4
+cible = 1
+degats = 22
+etat = 2
+animation = 17
+couleur = Color(1, 0.4784, 0.1804, 1)

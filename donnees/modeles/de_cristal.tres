@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ModeleObjet" format=3]
+
+[ext_resource type="Script" path="res://scripts/donnees/modele_objet.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "de cristal"
+arme = Color(1, 0.6039, 0.9412, 1)
+cape = Color(0.8157, 0.4157, 0.8784, 1)
+tenue = Color(0.6902, 0.4706, 0.9412, 1)

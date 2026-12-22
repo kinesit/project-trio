@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://c0u0h6lskhpty"]
+
+[ext_resource type="Script" path="res://scripts/exploration/coffre.gd" id="1"]
+[ext_resource type="PackedScene" path="res://modeles/objets/coffre.glb" id="2"]
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(1.05, 0.95, 0.7)
+
+[node name="Coffre" type="Node3D"]
+script = ExtResource("1")
+invite = "Ouvrir"
+
+[node name="Modele" parent="." instance=ExtResource("2")]
+
+[node name="Collision" type="StaticBody3D" parent="."]
+
+[node name="Forme" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.475, 0)
+shape = SubResource("s1")

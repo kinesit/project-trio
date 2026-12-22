@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Lieu" format=3 uid="uid://dvih4s0iwscsi"]
+
+[ext_resource type="Script" path="res://scripts/donnees/lieu.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Le mont Celenor"
+description = "Le plus haut sommet du royaume."
+place = Vector2(0.86, 0.36)
+couleur = Color(0.6275, 0.5412, 0.4784, 1)

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://c14btnmpw8dw8"]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Pluie de flèches"
+description = "Touche tous les ennemis."
+pa = 4
+cible = 1
+degats = 15
+animation = 12
+couleur = Color(0.6157, 1, 0.6902, 1)

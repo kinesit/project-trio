@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://ctwl3dvj3kpo8"]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Fente écarlate"
+description = "Un coup droit, plus fort que Frappe."
+pa = 3
+degats = 30
+couleur = Color(1, 0.1843, 0.2902, 1)
