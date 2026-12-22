@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://88ktbh6hbdub"]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Siphon"
+description = "Rend au Mage 60 % des dégâts infligés."
+nature = 1
+pa = 3
+degats = 18
+vol_de_vie = 0.6
+animation = 8
+couleur = Color(0.8784, 0.302, 1, 1)

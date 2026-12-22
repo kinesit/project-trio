@@ -33,5 +33,18 @@ func porter(piece: String, couleur: Color) -> void:
 	matiere.set_shader_parameter(piece, couleur)
 
 
+## Montre tous les objets d'une fiche de héros (voir Partie.fiche). Un objet épique ou légendaire fait briller le contour.
+func habiller(objets: Array) -> void:
+	for p in ["arme", "cape", "tenue", "contour"]:
+		porter(p, Color.TRANSPARENT)
+	var plus_rare := 1
+	for o: Dictionary in objets:
+		var m: ModeleObjet = load("res://donnees/modeles/%s.tres" % o.modele)
+		porter(o.piece, m.get(o.piece))
+		if int(o.rarete) > plus_rare:
+			plus_rare = int(o.rarete)
+			porter("contour", Color(m.arme, 0.55 if plus_rare == 2 else 1.0))
+
+
 func eclair() -> void:
 	create_tween().tween_method(func(k: float) -> void: matiere.set_shader_parameter("eclat", k), 0.9, 0.0, 0.25)

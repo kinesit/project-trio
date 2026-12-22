@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://dn0gxalet55o5"]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Brise-garde"
+description = "Brise la cible. Un sort du Mage ou un coup du Chevalier mage déclenche alors un combo."
+pa = 3
+degats = 19
+etat = 1
+animation = 1
+couleur = Color(1, 0.7059, 0.2275, 1)

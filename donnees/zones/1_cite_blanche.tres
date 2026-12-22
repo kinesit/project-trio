@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="Zone" format=3]
+
+[ext_resource type="Script" path="res://scripts/donnees/zone.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/donnees/monstre.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/donnees/modele_objet.gd" id="3"]
+[ext_resource type="Texture2D" path="res://images/fonds/cite_blanche.webp" id="4"]
+[ext_resource type="Resource" path="res://donnees/monstres/gelee_des_pres.tres" id="m0"]
+[ext_resource type="Resource" path="res://donnees/monstres/boulherbe.tres" id="m1"]
+[ext_resource type="Resource" path="res://donnees/monstres/gelee_royale.tres" id="m2"]
+[ext_resource type="Resource" path="res://donnees/modeles/des_pres.tres" id="o0"]
+[ext_resource type="Resource" path="res://donnees/modeles/de_miel.tres" id="o1"]
+
+[resource]
+script = ExtResource("1")
+nom = "La cité blanche"
+description = "Le village des trois aventuriers. Des gelées rôdent autour de la fontaine."
+fond = ExtResource("4")
+couleur = Color(0.498, 0.8157, 0.4157, 1)
+debut = 1
+fin = 14
+monstres = Array[ExtResource("2")]([ExtResource("m0"), ExtResource("m1")])
+boss = ExtResource("m2")
+objets = Array[ExtResource("3")]([ExtResource("o0"), ExtResource("o1")])

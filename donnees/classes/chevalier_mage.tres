@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="Classe" format=3 uid="uid://ccn5m68tvlhcr"]
+
+[ext_resource type="Script" path="res://scripts/donnees/classe.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="3"]
+[ext_resource type="Resource" path="res://donnees/sorts/taille_du_desert.tres" id="4"]
+[ext_resource type="Resource" path="res://donnees/sorts/jet_de_sable.tres" id="5"]
+[ext_resource type="Resource" path="res://donnees/sorts/carapace_de_sable.tres" id="6"]
+[ext_resource type="Resource" path="res://donnees/sorts/cimeterre_tournoyant.tres" id="7"]
+[ext_resource type="Resource" path="res://donnees/sorts/pics_de_gres.tres" id="8"]
+[ext_resource type="Resource" path="res://donnees/sorts/double_croissant.tres" id="9"]
+[ext_resource type="Resource" path="res://donnees/sorts/vague_de_sable.tres" id="10"]
+[ext_resource type="Resource" path="res://donnees/sorts/mirage.tres" id="11"]
+[ext_resource type="Resource" path="res://donnees/sorts/sablier.tres" id="12"]
+[ext_resource type="Resource" path="res://donnees/sorts/prison_de_sable.tres" id="13"]
+[ext_resource type="Resource" path="res://donnees/sorts/envol_du_faucon.tres" id="14"]
+[ext_resource type="Resource" path="res://donnees/sorts/tempete_de_sable.tres" id="15"]
+[ext_resource type="Resource" path="res://donnees/sorts/jugement_des_dunes.tres" id="16"]
+
+[resource]
+script = ExtResource("1")
+nom = "Chevalier mage"
+description = "Polyvalent. Cimeterre et magie du sable."
+couleur = Color(0.8784, 0.6627, 0.2353, 1)
+pv = 125
+arme = "Cimeterre"
+tenue = "Tunique"
+sorts = Array[ExtResource("3")]([ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("16")])

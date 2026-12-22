@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://lavsqy0y05m2"]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Flèche du vent"
+description = "Une flèche tourbillonnante qui retarde le prochain tour de la cible."
+pa = 4
+degats = 29
+etat = 3
+animation = 10
+couleur = Color(0.6157, 1, 0.8784, 1)

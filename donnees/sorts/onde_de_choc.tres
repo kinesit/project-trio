@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://cj5wwbil6awnv"]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Onde de choc"
+description = "Une onde rouge balaie tous les ennemis."
+pa = 4
+cible = 1
+degats = 24
+animation = 17
+couleur = Color(1, 0.4784, 0.3529, 1)

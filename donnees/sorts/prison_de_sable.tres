@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://cqh7ipijcnvac"]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Prison de sable"
+description = "Enferme la cible et retarde son prochain tour."
+nature = 1
+pa = 4
+degats = 42
+etat = 3
+animation = 18
+couleur = Color(0.851, 0.6588, 0.3529, 1)

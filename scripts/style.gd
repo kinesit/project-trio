@@ -48,6 +48,8 @@ static func bouton(texte: String, principal := false) -> Button:
 	b.add_theme_stylebox_override("hover", boite(fond.lightened(0.2) if principal else Color(OR, 0.22), OR, 12))
 	b.add_theme_stylebox_override("pressed", boite(Color(OR, 0.35), OR, 12))
 	b.add_theme_stylebox_override("focus", boite(Color.TRANSPARENT, CLAIR, 12))
+	b.add_theme_stylebox_override("disabled", boite(Color(1, 1, 1, 0.03), Color(1, 1, 1, 0.1), 12))
+	b.add_theme_color_override("font_disabled_color", Color(PALE, 0.5))
 	b.add_theme_color_override("font_color", NUIT if principal else CLAIR)
 	b.add_theme_color_override("font_hover_color", NUIT if principal else CLAIR)
 	return b

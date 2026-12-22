@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="Monstre" format=3]
+
+[ext_resource type="Script" path="res://scripts/donnees/monstre.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/donnees/attaque.gd" id="2"]
+[ext_resource type="Texture2D" path="res://images/monstres/boulherbe.png" id="3"]
+
+[sub_resource type="Resource" id="a0"]
+script = ExtResource("2")
+nom = "Roulade"
+degats = 16
+rythme = PackedFloat32Array(0.9)
+
+[sub_resource type="Resource" id="a1"]
+script = ExtResource("2")
+nom = "Pluie de brins"
+degats = 9
+rythme = PackedFloat32Array(0.8, 0.4, 0.4)
+
+[resource]
+script = ExtResource("1")
+nom = "Boulherbe"
+image = ExtResource("3")
+pv = 85
+vitesse = 11.0
+taille = 170.0
+attaques = Array[ExtResource("2")]([SubResource("a0"), SubResource("a1")])

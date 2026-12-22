@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="Monstre" format=3]
+
+[ext_resource type="Script" path="res://scripts/donnees/monstre.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/donnees/attaque.gd" id="2"]
+[ext_resource type="Texture2D" path="res://images/monstres/gelee_dorage.png" id="3"]
+
+[sub_resource type="Resource" id="a0"]
+script = ExtResource("2")
+nom = "Étincelle"
+degats = 17
+rythme = PackedFloat32Array(0.8)
+
+[sub_resource type="Resource" id="a1"]
+script = ExtResource("2")
+nom = "Court-circuit"
+degats = 9
+rythme = PackedFloat32Array(0.7, 0.3, 0.3)
+
+[resource]
+script = ExtResource("1")
+nom = "Gelée d'orage"
+image = ExtResource("3")
+pv = 100
+vitesse = 12.0
+taille = 175.0
+attaques = Array[ExtResource("2")]([SubResource("a0"), SubResource("a1")])

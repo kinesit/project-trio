@@ -5,7 +5,7 @@ const CLASSES := [
 	{"id": "guerrier", "nom": "Guerrier", "texte": "Encaisse et frappe au sabre", "couleur": "c8202f", "x": 14.0, "h": 640.0},
 	{"id": "mage", "nom": "Mage", "texte": "Arcanes, feu et glace", "couleur": "6d2fc0", "x": 30.0, "h": 650.0},
 	{"id": "chevalier_mage", "nom": "Chevalier mage", "texte": "Cimeterre et magie du sable", "couleur": "c98a2e", "x": 6.0, "h": 650.0},
-	{"id": "", "nom": "Rôdeuse", "texte": "Bientôt", "couleur": "2f8a5c", "x": 0.0, "h": 0.0},
+	{"id": "rodeuse", "nom": "Rôdeuse", "texte": "Tire à l'arc, marque et soigne", "couleur": "2f8a5c", "x": 0.0, "h": 640.0},
 ]
 const PENTE := 70.0
 const HAUT := 92.0
@@ -16,6 +16,7 @@ var _survol := -1
 var _bandes: Array[Polygon2D] = []
 var _heros := []
 var _numeros: Array[Label] = []
+var _solo: Button
 
 
 func _ready() -> void:
@@ -30,19 +31,26 @@ func _ready() -> void:
 	var aide := Style.label("Choisis tes trois héros", 22)
 	aide.position = Vector2(360, 34)
 	add_child(aide)
+	choisis.clear()
+	for c in Partie.equipe:
+		choisis.append(CLASSES.find_custom(func(x: Dictionary) -> bool: return x.id == c))
 	for i in CLASSES.size():
 		_bande(i)
 	var solo := Style.bouton("Jouer seul, avec les trois héros", true)
 	solo.position = Vector2(724, 640)
+	solo.pressed.connect(_jouer)
+	_solo = solo
 	add_child(solo)
 	var multi := Style.bouton("Jouer à plusieurs, un héros chacun")
 	multi.position = Vector2(400, 640)
+	multi.pressed.connect(Partie.aller.bind("salon"))
 	add_child(multi)
 	_actualiser()
 
 
 func _bande(i: int) -> void:
 	var c: Dictionary = CLASSES[i]
+	var ouverte := Partie.classe(c.id).jouable()
 	var l := 285.0
 	var x := 66.0 + i * (l + 6)
 	var couleur := Color(c.couleur)
@@ -53,8 +61,9 @@ func _bande(i: int) -> void:
 	p.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 	add_child(p)
 	_bandes.append(p)
-	if c.id:
+	if ouverte:
 		var h := Heros2D.creer(c.id, c.h)
+		h.habiller(Partie.fiche(c.id).objets)
 		h.position = Vector2(x + l / 2 + c.x, HAUT + c.h + 6)
 		p.add_child(h)
 		_heros.append(h)
@@ -71,7 +80,7 @@ func _bande(i: int) -> void:
 	var nom := Style.label(c.nom, 27, Style.CLAIR, true)
 	nom.position = Vector2(x + 4, BAS - 84)
 	add_child(nom)
-	var texte := Style.label(c.texte, 18, couleur.lightened(0.6))
+	var texte := Style.label("Bientôt" if not ouverte else c.texte if Partie.niveau_de(c.id) == 1 else "Niveau %d" % Partie.niveau_de(c.id), 18, couleur.lightened(0.6))
 	texte.position = Vector2(x + 1, BAS - 42)
 	add_child(texte)
 	var bord := Line2D.new()
@@ -88,7 +97,14 @@ func _bande(i: int) -> void:
 	_numeros.append(n)
 
 
+func _jouer() -> void:
+	Partie.equipe.assign(choisis.map(func(i: int) -> String: return CLASSES[i].id))
+	Partie.sauver()
+	Partie.aller("aventure")
+
+
 func _actualiser() -> void:
+	_solo.disabled = choisis.size() < 3
 	for i in CLASSES.size():
 		var place := choisis.find(i)
 		_numeros[i].text = str(place + 1) if place >= 0 else ""

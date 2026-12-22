@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://csp0fmwt104k6"]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Double croissant"
+description = "Deux entailles en forme de lune."
+pa = 4
+degats = 39
+animation = 2
+couleur = Color(1, 0.7686, 0.2902, 1)

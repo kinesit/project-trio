@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="Monstre" format=3]
+
+[ext_resource type="Script" path="res://scripts/donnees/monstre.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/donnees/attaque.gd" id="2"]
+[ext_resource type="Texture2D" path="res://images/monstres/bourdon.png" id="3"]
+
+[sub_resource type="Resource" id="a0"]
+script = ExtResource("2")
+nom = "Dard"
+degats = 16
+rythme = PackedFloat32Array(0.85)
+
+[sub_resource type="Resource" id="a1"]
+script = ExtResource("2")
+nom = "Piqûres"
+degats = 9
+rythme = PackedFloat32Array(0.8, 0.35, 0.35)
+
+[resource]
+script = ExtResource("1")
+nom = "Bourdon"
+image = ExtResource("3")
+pv = 80
+vitesse = 13.0
+taille = 175.0
+vole = true
+attaques = Array[ExtResource("2")]([SubResource("a0"), SubResource("a1")])

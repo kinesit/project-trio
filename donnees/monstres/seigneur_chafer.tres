@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="Monstre" format=3]
+
+[ext_resource type="Script" path="res://scripts/donnees/monstre.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/donnees/attaque.gd" id="2"]
+[ext_resource type="Texture2D" path="res://images/monstres/seigneur_chafer.png" id="3"]
+
+[sub_resource type="Resource" id="a0"]
+script = ExtResource("2")
+nom = "Sentence"
+degats = 28
+rythme = PackedFloat32Array(1.35)
+
+[sub_resource type="Resource" id="a1"]
+script = ExtResource("2")
+nom = "Danse des os"
+degats = 13
+rythme = PackedFloat32Array(0.9, 0.45, 0.45, 0.8)
+
+[sub_resource type="Resource" id="a2"]
+script = ExtResource("2")
+nom = "Souffle du tombeau"
+degats = 18
+rythme = PackedFloat32Array(1.3)
+touche_tous = true
+
+[sub_resource type="Resource" id="a3"]
+script = ExtResource("2")
+nom = "Dernier jugement"
+degats = 14
+rythme = PackedFloat32Array(1.0, 0.5)
+touche_tous = true
+si_blesse = true
+
+[resource]
+script = ExtResource("1")
+nom = "Seigneur Chafer"
+image = ExtResource("3")
+pv = 450
+vitesse = 11.0
+taille = 320.0
+boss = true
+attaques = Array[ExtResource("2")]([SubResource("a0"), SubResource("a1"), SubResource("a2"), SubResource("a3")])

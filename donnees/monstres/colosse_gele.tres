@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="Monstre" format=3]
+
+[ext_resource type="Script" path="res://scripts/donnees/monstre.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/donnees/attaque.gd" id="2"]
+[ext_resource type="Texture2D" path="res://images/monstres/colosse_gele.png" id="3"]
+
+[sub_resource type="Resource" id="a0"]
+script = ExtResource("2")
+nom = "Marteau de glace"
+degats = 31
+rythme = PackedFloat32Array(1.45)
+
+[sub_resource type="Resource" id="a1"]
+script = ExtResource("2")
+nom = "Enchaînement"
+degats = 15
+rythme = PackedFloat32Array(1.1, 0.6, 0.6)
+
+[sub_resource type="Resource" id="a2"]
+script = ExtResource("2")
+nom = "Avalanche"
+degats = 19
+rythme = PackedFloat32Array(1.5)
+touche_tous = true
+
+[sub_resource type="Resource" id="a3"]
+script = ExtResource("2")
+nom = "Zéro absolu"
+degats = 14
+rythme = PackedFloat32Array(1.2, 0.5)
+touche_tous = true
+si_blesse = true
+
+[resource]
+script = ExtResource("1")
+nom = "Colosse gelé"
+image = ExtResource("3")
+pv = 500
+vitesse = 8.0
+taille = 345.0
+boss = true
+attaques = Array[ExtResource("2")]([SubResource("a0"), SubResource("a1"), SubResource("a2"), SubResource("a3")])

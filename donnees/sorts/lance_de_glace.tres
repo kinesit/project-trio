@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://bciqn73qg7x2b"]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Lance de glace"
+description = "Transperce la cible et retarde son prochain tour."
+nature = 1
+pa = 3
+degats = 27
+etat = 3
+animation = 19
+couleur = Color(0.5608, 0.902, 1, 1)

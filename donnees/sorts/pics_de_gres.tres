@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://bsr5tj84w82my"]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Pics de grès"
+description = "Des pics de roche jaillissent sous la cible."
+nature = 1
+pa = 4
+degats = 36
+animation = 19
+couleur = Color(0.851, 0.6039, 0.3529, 1)

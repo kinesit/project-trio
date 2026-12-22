@@ -12,6 +12,11 @@ uniform vec4 contour : source_color = vec4(0.0);
 uniform float eclat = 0.0; // éclair blanc quand il est touché
 uniform float gris = 0.0; // à terre
 uniform float phase = 0.0;
+varying vec4 teinte;
+
+void vertex() {
+	teinte = COLOR;
+}
 
 // Garde les ombres et les plis du dessin, remplace la teinte.
 vec3 teindre(vec3 c, vec3 but, float clarte) {
@@ -56,5 +61,5 @@ void fragment() {
 		c.rgb = mix(c.rgb, contour.rgb, step(c.a, 0.02) + (1.0 - step(c.a, 0.02)) * (1.0 - c.a));
 		c.a = max(c.a, lueur);
 	}
-	COLOR = c;
+	COLOR = c * teinte;
 }

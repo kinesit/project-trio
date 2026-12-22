@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://dnraihqkyn08c"]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Carapace de sable"
+description = "Attire les attaques et réduit de moitié les dégâts reçus jusqu'à son prochain tour."
+nature = 1
+cible = 4
+animation = 15
+couleur = Color(0.9098, 0.7608, 0.4784, 1)
