@@ -6,6 +6,7 @@
 script = ExtResource("1")
 nom = "Siphon"
 description = "Rend au Mage 60 % des dégâts infligés."
+nature = 1
 pa = 3
 degats = 18
 vol_de_vie = 0.6

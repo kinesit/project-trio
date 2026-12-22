@@ -6,6 +6,7 @@
 script = ExtResource("1")
 nom = "Foudre"
 description = "Un éclair tombe du ciel."
+nature = 1
 pa = 4
 degats = 35
 animation = 7

@@ -6,6 +6,7 @@
 script = ExtResource("1")
 nom = "Baume"
 description = "Soigne un allié."
+nature = 1
 pa = 3
 cible = 2
 soin = 36

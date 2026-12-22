@@ -6,6 +6,7 @@
 script = ExtResource("1")
 nom = "Néant"
 description = "Une sphère aspire tous les ennemis, puis explose."
+nature = 1
 pa = 5
 cible = 1
 degats = 27

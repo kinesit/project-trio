@@ -308,3 +308,69 @@ const BETES = {
     r.head = grp(b, 0, 0, 0); r.armL = grp(b, .3, .34, -.05); r.armR = grp(b, -.3, .34, -.05); for (const [a, k] of [[r.armL, 1], [r.armR, -1]]) { add(a, "ball", "#dff4ff", [.4 * k, .16, 0], [.46, .05, .26], [0, 0, .35 * k], .018); add(a, "ball", "#dff4ff", [.3 * k, .02, -.26], [.32, .045, .18], [0, .4 * k, .2 * k], .018); } r.h = 1.95; return r;
   },
 };
+
+// ---------- Le chevalier mage, d'après l'image de Yacine ----------
+LOOK.chevalier_mage = { skin: "#d9a27a", iris: "#8a5a2a", hair: "#241d24", brow: "#1c161c", pants: "#383038", shirt: "#f2ead9" };
+const SABLE = "#f1e6d2", DORE = "#d2a24c", POURPRE = "#a3182f", BRAISE = "#ffb63c";
+// Tissu crème brodé d'or en bas, comme la cape de l'image.
+const tissuBrode = base => canvasTex(1024, 512, (x, w, h) => {
+  x.fillStyle = base; x.fillRect(0, 0, w, h); x.fillStyle = x.strokeStyle = DORE; x.lineCap = "round"; x.fillRect(0, h - 20, w, 20); x.fillRect(0, h - 108, w, 9); x.fillRect(0, 0, 16, h); x.fillRect(w - 16, 0, 16, h);
+  for (let i = 0; i < 14; i++) { const a = (i + .5) * w / 14, b = h - 60; x.lineWidth = 7; x.beginPath(); x.moveTo(a - 28, b + 18); x.bezierCurveTo(a - 30, b - 30, a + 8, b - 32, a + 6, b); x.bezierCurveTo(a + 4, b + 18, a - 14, b + 12, a - 8, b); x.moveTo(a + 6, b); x.bezierCurveTo(a + 12, b + 28, a + 32, b + 18, a + 28, b - 18); x.stroke(); }
+});
+function cimeterre(p) { // lame courbe : une suite de plaques qui s'élargissent puis finissent en pointe
+  const s = grp(p, 0, -.38, .03); s.rotation.x = -.62;
+  add(s, "cyl", "#2a2028", [0, .08, 0], [.026, .24, .026], [0, 0, 0], .008); add(s, "ball", DORE, [0, .22, 0], .042, [0, 0, 0], .008);
+  add(s, "box", DORE, [0, -.06, 0], [.07, .06, .26], [0, 0, 0], .01); for (const k of [-1, 1]) add(s, "ball", DORE, [0, -.05 + .03 * k, .14 * k], [.04, .045, .045], [0, 0, 0], .008);
+  const f = new THREE.Shape(); f.moveTo(-.055, -.08); f.bezierCurveTo(-.05, -.45, -.02, -.8, .3, -1.28); f.bezierCurveTo(.24, -.95, .2, -.75, .13, -.6); f.lineTo(.07, -.08); f.closePath();
+  const g = f => { const e = new THREE.ExtrudeGeometry(f, { depth: 1, bevelEnabled: false, curveSegments: 14 }); e.translate(0, 0, -.5); return e; };
+  const lame = g(f); lame.rotateY(-Math.PI / 2); add(s, lame, "#f4efe6", [0, 0, 0], [.03, 1, 1], [0, 0, 0], .009);
+  const c = new THREE.Shape(); c.moveTo(-.025, -.1); c.bezierCurveTo(-.015, -.45, .03, -.75, .18, -1.02); c.bezierCurveTo(.15, -.8, .13, -.65, .08, -.55); c.lineTo(.045, -.1); c.closePath();
+  const coeur = g(c); coeur.rotateY(-Math.PI / 2); add(s, coeur, "#3a3038", [0, 0, 0], [.04, 1, 1], [0, 0, 0], 0);
+  for (let i = 0; i < 6; i++) { const y = -.2 - i * .13, z = .01 + i * i * .0045; add(s, "box", glow(BRAISE), [0, y, z], [.048, .1, .012], [i % 2 ? .5 : -.4, 0, 0], 0); }
+  return s;
+}
+GENS.chevalier_mage = () => {
+  const r = body("chevalier_mage", { tete: { id: "chapeau" } }), t = r.torso, h = r.head, brode = tissuBrode(SABLE);
+  for (const m of [...h.children]) if (m.geometry === G.lock && (m.position.z < .1 || Math.abs(m.position.x) > .17)) h.remove(m); // rien ne traverse la capuche
+  boots(r, "#3a3036", DORE); for (const s of r.shin) for (const [y, w] of [[-.1, .1], [.02, .104]]) add(s, "cyl", DORE, [0, y, 0], [w, .022, w], [.15, 0, .1], .006);
+  // Pantalon bouffant.
+  for (const l of [r.legL, r.legR]) add(l, "ball", "#383038", [0, -.42, 0], [.235, .3, .225], [0, 0, 0], .013);
+  // Pans de tissu, ceinture et écharpe de taille.
+  shell(t, [[.52, -.78], [.4, -.4], [.225, .1]], .8, brode, "#b9a88c", [0, .8], .1);
+  add(t, "cyl", POURPRE, [0, .15, 0], [.215, .16, .18], [0, 0, 0], .011); belt(r, "#4a332a", DORE); add(t, "cyl", "#5a3f32", [0, .01, 0], [.222, .05, .186], [0, 0, .1], .009);
+  const pan = (c, x, l, w, ry, b) => { const g = grp(t, x, .05, .19); g.rotation.set(-.14, ry, 0); add(g, "box", c, [0, -l / 2, 0], [w, l, .022], [0, 0, 0], .01); add(g, "box", DORE, [0, -l + .03, .004], [w * 1.02, .05, .026], [0, 0, 0], 0); if (b) add(g, "cone", DORE, [0, -l - .06, 0], [.03, .13, .03], [0, 0, 0], .006); };
+  pan(POURPRE, 0, .78, .15, 0, 1); pan(SABLE, .15, .62, .11, .5); pan(SABLE, -.15, .62, .11, -.5);
+  // Sphère armillaire accrochée à la ceinture.
+  const a = grp(t, -.1, -.14, .27); add(a, "ball", glow(BRAISE), [0, 0, 0], .028, [0, 0, 0], .006); for (const q of [[0, 0, 0], [1.4, 0, 0], [0, 1.2, 0]]) add(a, "ring", DORE, [0, 0, 0], [.066, .066, .09], q, .005);
+  // Baudrier croisé.
+  add(t, "box", "#4a332a", [0, .42, .165], [.05, .5, .03], [-.1, 0, .6], .009); add(t, "box", DORE, [.03, .4, .19], [.075, .06, .02], [0, 0, .6], .006);
+  // Cape : dos et côtés, avec ses bandes qui flottent.
+  shell(t, [[.62, -.86], [.5, -.45], [.33, .1], [.31, .5], [.22, .68], [.12, .74]], 1.25, brode, "#a8957a", [0, 1], .16);
+  for (const [k, c] of [[-1, SABLE], [1, POURPRE]]) { const e = grp(t, .27 * k, .64, 0); add(e, "ball", c, [0, 0, 0], [.16, .1, .17], [0, 0, -.4 * k], .013); add(e, new THREE.TorusGeometry(.155, .016, 6, 22), DORE, [.02 * k, -.045, 0], [1, 1.05, 1], [Math.PI / 2, .4 * k, 0], .006); }
+  neck(r, POURPRE); add(t, "ball", POURPRE, [.08, .66, .12], [.2, .075, .11], [.2, 0, -.35], .012);
+  r.tails.push(ribbon(t, POURPRE, "#5c0c1c", { l: 1.35, w: .24, x: -.1, y: .74, z: -.16, sx: -.25, rise: .26, drop: .15, ph: 0 }), ribbon(t, SABLE, DORE, { l: 1.15, w: .15, x: .06, y: .72, z: -.18, sx: .2, rise: .2, drop: .3, ph: 1.6 }), ribbon(t, POURPRE, "#5c0c1c", { l: .95, w: .16, x: .2, y: .6, z: -.18, sx: .3, rise: .02, drop: .55, ph: 3 }));
+  // Capuche ouverte sur le visage, avec son galon doré.
+  const cap = new THREE.SphereGeometry(1, 28, 18, Math.PI * .5 + .92, Math.PI * 2 - 1.84, 0, Math.PI * .8);
+  for (const [k, c, cote] of [[1, SABLE, THREE.FrontSide], [.96, "#8f7d66", THREE.BackSide]]) add(h, cap, cote === THREE.FrontSide ? c : mat(c, { side: cote }), [0, .2, -.02], [.262 * k, .285 * k, .275 * k], [-.1, 0, 0], k === 1 ? .013 : 0);
+  spike(h, [0, .25, -1], .3, .19, SABLE, [0, .3, -.12]);
+  const bord = []; for (let i = 0; i <= 24; i++) { const u = i / 24, th = .16 + u * Math.PI * .62; bord.push(V(Math.sin(.92) * Math.sin(th) * .268, .2 + Math.cos(th) * .29, -.02 + Math.cos(.92) * Math.sin(th) * .282)); }
+  for (const k of [-1, 1]) add(h, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(bord.map(v => V(v.x * k, v.y, v.z))), 24, .016, 6), DORE, [0, 0, 0], 1, [-.1, 0, 0], .006);
+  // Longues mèches noires, barbe courte et cicatrice.
+  for (const k of [-1, 1]) { spike(h, [.25 * k, -1, .2], .46, .06, "#241d24", [.16 * k, .3, .1]); spike(h, [.5 * k, -1, .05], .4, .055, "#241d24", [.19 * k, .22, .06]); spike(h, [.55 * k, -.75, .5], .2, .05, "#241d24", [.03 * k, .38, .15]); }
+  add(h, "ball", "#2a2026", [0, .025, .115], [.1, .06, .085], [.2, 0, 0], .008); add(h, "box", "#2a2026", [0, .09, .186], [.085, .014, .02], [0, 0, 0], 0); for (const k of [-1, 1]) add(h, "ball", "#2a2026", [.125 * k, .075, .1], [.05, .075, .06], [0, 0, .3 * k], 0);
+  add(h, "box", "#a85a48", [-.075, .17, .19], [.009, .13, .012], [0, -.36, .15], 0);
+  // Bras droit mécanique, veiné de lumière.
+  const b = r.armR, e = r.foreR, ACIER = "#5a5560", CLAIR = "#b9b4bd";
+  add(b, "cap", ACIER, [0, -.16, 0], [.078, .12, .078], [0, 0, 0], .012); add(b, "box", CLAIR, [-.03, -.13, .03], [.11, .15, .12], [0, .3, .1], .011); add(b, "ball", ACIER, [0, -.32, 0], .085, [0, 0, 0], .011);
+  add(e, "cap", ACIER, [0, -.16, 0], [.074, .11, .074], [0, 0, 0], .012); add(e, "box", CLAIR, [-.025, -.14, .035], [.12, .2, .12], [0, .3, 0], .011); add(e, "ball", glow(BRAISE), [-.045, -.1, .105], .036, [0, 0, 0], .008); add(e, "cyl", DORE, [0, -.29, 0], [.09, .045, .09], [0, 0, 0], .01); add(e, "ball", "#3a363f", [0, -.37, 0], [.076, .095, .085], [0, 0, 0], .012);
+  for (const [q, y, z, rz] of [[b, -.1, .098, .5], [b, -.2, .09, -.4], [e, -.19, .1, .35]]) add(q, "box", glow(BRAISE), [-.035, y, z], [.016, .1, .012], [0, .3, rz], 0);
+  // Bras gauche : manche courte et bandes de cuir.
+  add(r.armL, "ball", "#f2ead9", [0, -.1, 0], [.115, .17, .115], [0, 0, 0], .012); for (let i = 0; i < 3; i++) add(r.foreL, "cyl", i % 2 ? "#5a3f32" : "#3f2c28", [0, -.12 - i * .075, 0], [.076, .07, .076], [.1, 0, .12], .008); add(r.foreL, "cyl", DORE, [0, -.31, 0], [.074, .025, .074], [0, 0, 0], .007);
+  // Faucon sur l'épaule gauche.
+  const o = grp(t, .33, .76, .03); o.rotation.y = .35; add(o, "ball", "#6b5142", [0, .13, -.01], [.075, .13, .085], [.25, 0, 0], .01); add(o, "ball", "#f3e9d8", [0, .12, .035], [.055, .1, .055], [.2, 0, 0], 0); add(o, "ball", "#7a5e4c", [0, .275, .025], [.056, .056, .06], [0, 0, 0], .009); add(o, "ball", "#f3e9d8", [0, .258, .05], [.04, .035, .04], [0, 0, 0], 0);
+  add(o, "cone", "#f0b63c", [0, .262, .098], [.018, .05, .02], [Math.PI / 2 + .5, 0, 0], .005); for (const k of [-1, 1]) { add(o, "ball", "#1a1216", [.034 * k, .288, .064], .011, [0, 0, 0], 0); add(o, "ball", "#4d3a30", [.065 * k, .12, -.03], [.028, .125, .075], [.35, 0, 0], .008); } add(o, "box", "#4d3a30", [0, -.02, -.1], [.08, .16, .025], [.45, 0, 0], .008);
+  r.weapon = cimeterre(e); return r;
+};
+OBJETS.estrade = p => {
+  add(p, "cyl", BOIS_SOMBRE, [0, .09, 0], [2.05, .18, 1.5], [0, 0, 0], .025); add(p, "cyl", "#8a5a36", [0, .2, 0], [1.9, .08, 1.36], [0, 0, 0], .02); add(p, "cyl", POURPRE, [0, .245, 0], [1.65, .02, 1.12], [0, 0, 0], 0); add(p, "cyl", DORE, [0, .238, 0], [1.72, .02, 1.19], [0, 0, 0], 0);
+};

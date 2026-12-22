@@ -2,7 +2,7 @@
 
 RPG 3D coopératif au tour par tour, dans un style cartoon, pour trois joueurs. Fait avec [Godot 4.8](https://godotengine.org).
 
-**Où on en est :** l'aventure commence à La cité blanche, le village. On y trouve la taverne, une marchande et la sortie vers la carte du monde. La première des six zones, la prairie de JolieValée, se joue jusqu'à son chef et sa relique ; une forêt sert de détour. Les cinq autres zones sont sur la carte, marquées « à venir ». Il manque encore l'équipement, le choix des sorts et le jeu en ligne : une seule personne dirige les trois héros. L'ancienne version pour navigateur est gardée dans `version-web/`.
+**Où on en est :** l'aventure commence à La cité blanche, le village. On y trouve la taverne, une marchande et la sortie vers la carte du monde. La première des six zones, la prairie de JolieValée, se joue jusqu'à son chef et sa relique ; une forêt sert de détour. Les cinq autres zones sont sur la carte, marquées « à venir ». Quatre classes montent chacune jusqu'au niveau 100 et apprennent 13 sorts. Il manque encore l'équipement et le jeu en ligne : une seule personne dirige les trois héros. L'ancienne version pour navigateur est gardée dans `version-web/`.
 
 ## Installer et lancer sur Windows
 
@@ -20,12 +20,14 @@ La première ouverture prend un peu plus de temps, car Godot prépare les modèl
 | **ZQSD** ou flèches | Marcher (**Maj** pour aller lentement) |
 | Clic droit maintenu | Tourner la vue |
 | **E** | Parler, ouvrir, entrer |
-| **1** à **6**, ou souris | Choisir une action en combat |
+| **1** à **9**, **0**, ou souris | Choisir une action en combat |
 | **F** | Finir le tour |
 | **E** au moment de l'impact | Parade : donne 1 PA, et tout parer déclenche une contre-attaque |
 | **Espace** au moment de l'impact | Esquive : plus facile, mais ne rapporte rien |
 
-Le tableau de la taverne lance les combats directement, et permet de recommencer à zéro.
+Le tableau de la taverne lance les combats directement, et permet de recommencer à zéro. « Monstres à notre niveau » rend ces combats aussi forts que ton équipe, avec l'expérience qui va avec.
+
+L'estrade de la taverne sert à choisir les trois classes de l'équipe. Chaque classe a son propre niveau, de 1 à 100. Elle commence avec 3 sorts, en apprend un tous les 10 niveaux, et une aura l'entoure au niveau 100. Le **mode essai** met tout le monde au niveau 100 pour voir les sorts et l'aura, sans rien changer à ta sauvegarde de niveaux.
 
 ## Construire une zone à la souris
 
@@ -58,8 +60,8 @@ Double-clique sur une fiche du dossier `donnees/` : elle s'ouvre dans l'Inspecte
 
 | Pour changer | Dossier |
 | --- | --- |
-| Les points de vie, la vitesse et les 4 sorts d'une classe | `donnees/classes/` |
-| Le coût, les dégâts, l'effet et l'animation d'un sort | `donnees/sorts/` (18 sorts, 12 utilisés) |
+| Les points de vie, la vitesse et les sorts d'une classe, dans l'ordre où elle les apprend | `donnees/classes/` |
+| Le coût, les dégâts, l'effet et l'animation d'un sort | `donnees/sorts/` (52 sorts et 2 objets) |
 | Les monstres, leurs attaques et leur rythme | `donnees/monstres/` |
 | Les combats, leur difficulté, l'expérience et l'or gagnés, la relique et le dialogue d'après | `donnees/rencontres/` |
 | Les reliques et leur pouvoir | `donnees/reliques/` |

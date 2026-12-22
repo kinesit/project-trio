@@ -118,6 +118,10 @@ text = "Tableau des combats"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(520, 0)
 
+[node name="ANiveau" type="CheckButton" parent="Tableau/V"]
+unique_name_in_owner = true
+text = "Monstres à notre niveau"
+
 [node name="B" type="HBoxContainer" parent="Tableau/V"]
 alignment = 0
 theme_override_constants/separation = 10

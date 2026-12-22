@@ -1,9 +1,6 @@
 [gd_scene format=3 uid="uid://n3ua3wwhnsh1"]
 
 [ext_resource type="Script" path="res://scripts/exploration/equipe.gd" id="1"]
-[ext_resource type="PackedScene" path="res://personnages/guerrier.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://personnages/mage.tscn" id="3"]
-[ext_resource type="PackedScene" path="res://personnages/rodeuse.tscn" id="4"]
 
 [sub_resource type="CapsuleShape3D" id="s1"]
 radius = 0.4
@@ -20,14 +17,6 @@ collision_mask = 1
 [node name="Forme" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
 shape = SubResource("s1")
-
-[node name="Guerrier" parent="." instance=ExtResource("2")]
-
-[node name="Mage" parent="." instance=ExtResource("3")]
-top_level = true
-
-[node name="Rodeuse" parent="." instance=ExtResource("4")]
-top_level = true
 
 [node name="Pivot" type="Node3D" parent="."]
 top_level = true

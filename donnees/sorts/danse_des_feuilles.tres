@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://dqy16hlqyvtbb"]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Danse des feuilles"
+description = "Un tourbillon de feuilles retarde tous les ennemis."
+nature = 1
+pa = 5
+cible = 1
+degats = 33
+etat = 3
+animation = 18
+couleur = Color(0.5608, 0.8784, 0.4784, 1)

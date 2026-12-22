@@ -171,8 +171,8 @@ func halo(p: Vector3, couleur: Color, nombre := 16) -> void:
 			return 1.0)
 
 
-## Pics de glace qui sortent du sol.
-func glace(p: Vector3, rayon := 0.7) -> void:
+## Pics de glace ou de roche qui sortent du sol.
+func pics(p: Vector3, clair: Color, fonce: Color, rayon := 0.7) -> void:
 	var pic := CylinderMesh.new()
 	pic.top_radius = 0.0
 	pic.bottom_radius = 1.0
@@ -181,7 +181,7 @@ func glace(p: Vector3, rayon := 0.7) -> void:
 	for i in 7:
 		var a := i * 0.9
 		var h := 0.9 + (i * 37 % 10) * 0.09
-		_montrer(pic, Color("c9f4ff") if i % 2 else Color("79cdf2"), 0, 0.85, func(o: MeshInstance3D, k: float) -> float:
+		_montrer(pic, clair if i % 2 else fonce, 0, 0.85, func(o: MeshInstance3D, k: float) -> float:
 			var g := minf(1.0, k * 6.0)
 			o.global_position = Vector3(p.x + cos(a) * rayon, h * g / 2, p.z + sin(a) * rayon)
 			o.rotation = Vector3(sin(a) * 0.4, 0, -cos(a) * 0.4)
@@ -190,14 +190,88 @@ func glace(p: Vector3, rayon := 0.7) -> void:
 
 
 ## Sphère sombre qui grossit puis éclate.
-func sphere(p: Vector3, duree := 0.85) -> void:
+func sphere(p: Vector3, couleur := Color("b14dff"), duree := 0.85) -> void:
 	_montrer(_bille, Color("0d0616"), 0, duree, func(o: MeshInstance3D, k: float) -> float:
 		o.global_position = p
 		o.scale = Vector3.ONE * (0.05 + 0.85 * k)
 		return 1.0)
 	for i in 3:
-		_montrer(_plan, [Color("b14dff"), Color("f0c4ff"), Color("6a22c0")][i], 1, duree, func(o: MeshInstance3D, k: float) -> float:
+		_montrer(_plan, [couleur, couleur.lightened(0.6), couleur.darkened(0.4)][i], 1, duree, func(o: MeshInstance3D, k: float) -> float:
 			o.global_position = p
 			o.rotation = Vector3(1.2 + i * 0.35, i * 0.5, k * 12.0)
 			o.scale = Vector3.ONE * (1.0 + i * 0.28) * minf(1.0, k * 3.0)
 			return minf(1.0, (1.0 - k) * 6.0))
+
+
+## Mur de sable, de feu ou d'énergie qui avance vers les monstres.
+func vague(depart: float, distance: float, couleur: Color, duree := 0.55) -> void:
+	for i in 26:
+		var z := -2.8 + (i % 13) * 0.42
+		var retard := (i / 13) * 0.12 + absf(z) * 0.03
+		var taille := 0.55 + (i * 37 % 10) * 0.05
+		_montrer(_bille, couleur.lightened(0.25) if i % 3 == 0 else couleur, 0, duree + 0.2, func(o: MeshInstance3D, k: float) -> float:
+			var a := clampf((k - retard) / (1.0 - retard), 0.0, 1.0)
+			var h := sin(a * PI)
+			o.global_position = Vector3(depart + a * distance, taille * h * 0.8, z)
+			o.scale = Vector3(taille * 0.9, taille * (0.3 + 1.7 * h), taille * 0.8) * (0.2 + 0.8 * h)
+			return 0.85 * minf(1.0, h * 2.0))
+
+
+## Tourbillon qui enferme un combattant.
+func tornade(p: Vector3, couleur: Color, rayon := 1.0, hauteur := 3.4, duree := 0.95) -> void:
+	var cone := CylinderMesh.new()
+	cone.top_radius = 1.15
+	cone.bottom_radius = 0.4
+	cone.height = 1.0
+	for i in 2:
+		_montrer(cone, couleur.lightened(0.2 * i), 0, duree, func(o: MeshInstance3D, k: float) -> float:
+			var large := rayon * (1.0 - i * 0.3) * minf(1.0, k * 4.0)
+			o.global_position = p + Vector3(sin(k * 14.0) * 0.1, hauteur / 2, 0)
+			o.scale = Vector3(large, hauteur, large)
+			return 0.32 * minf(1.0, (1.0 - k) * 4.0))
+	for i in 9:
+		var e := i / 8.0
+		_montrer(_plan, couleur.lightened(0.35) if i % 3 == 0 else couleur, 1, duree, func(o: MeshInstance3D, k: float) -> float:
+			o.global_position = p + Vector3(sin(k * 14.0 + i) * 0.12, 0.1 + e * hauteur, cos(k * 14.0 + i) * 0.12)
+			o.rotation = Vector3(-PI / 2 + sin(k * 9.0 + i) * 0.16, 0, 0)
+			o.scale = Vector3.ONE * rayon * (0.45 + e * 0.85) * minf(1.0, k * 4.0)
+			return minf(1.0, (1.0 - k) * 4.0))
+	for i in 34:
+		var e := (i * 0.618034) - floorf(i * 0.618034)
+		_montrer(_eclat, couleur.lightened(0.3) if i % 2 else couleur.darkened(0.15), 0, duree, func(o: MeshInstance3D, k: float) -> float:
+			var h := fmod(e + k * 0.7, 1.0)
+			var a := i * 2.4 + k * 15.0
+			o.global_position = p + Vector3(cos(a) * rayon * (0.4 + h * 0.8), h * hauteur, sin(a) * rayon * (0.4 + h * 0.8))
+			o.scale = Vector3.ONE * (0.09 + (i % 4) * 0.025) * minf(1.0, k * 5.0)
+			return minf(1.0, (1.0 - k) * 4.0))
+
+
+## Rayon continu entre deux points.
+func rayon(a: Vector3, b: Vector3, couleur: Color) -> void:
+	var bout := b + (b - a).normalized() * 0.6
+	for i in 3:
+		_montrer(_bille, [couleur, couleur.lightened(0.5), Color.WHITE][i], 0, 0.5, func(o: MeshInstance3D, k: float) -> float:
+			var l := clampf(k * 7.0, 0.05, 1.0)
+			var c := a.lerp(bout, l)
+			_orienter(o, a, c.lerp(a, 0.001), (0.36 - i * 0.12) * (1.0 - k * k) + 0.01)
+			o.scale.y *= 0.55
+			return [0.45, 0.8, 1.0][i] * (1.0 - k * k))
+	explosion(a, couleur, 0.6)
+
+
+## Une immense lame de lumière tombe du ciel et se plante dans le sol.
+func lame_geante(p: Vector3, couleur: Color, duree := 0.75) -> void:
+	var lame := PrismMesh.new()
+	lame.size = Vector3(1.0, 1.0, 1.0)
+	for i in 2:
+		_montrer(lame, couleur if i == 0 else couleur.lightened(0.65), 0, duree + 0.45, func(o: MeshInstance3D, k: float) -> float:
+			var a := minf(1.0, k * (duree + 0.45) / duree)
+			var chute := a * a * a
+			o.global_position = p + Vector3(0, lerpf(12.0, 2.6, chute), -0.2 + i * 0.12)
+			o.rotation = Vector3(0, 0, PI)
+			o.scale = Vector3(1.7 - i * 0.7, 6.4 - i * 0.9, 0.25)
+			return 0.9 if k < 0.75 else (1.0 - k) * 3.6)
+	_montrer(_colonne, couleur.lightened(0.4), 0, duree + 0.45, func(o: MeshInstance3D, k: float) -> float:
+		var a := minf(1.0, k * (duree + 0.45) / duree)
+		_orienter(o, p + Vector3(-1.5, lerpf(15.2, 5.8, a * a * a), -0.1), p + Vector3(1.5, lerpf(15.2, 5.8, a * a * a), -0.1), 0.16)
+		return 0.95 if k < 0.75 else (1.0 - k) * 3.8)

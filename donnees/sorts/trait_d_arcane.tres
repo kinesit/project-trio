@@ -6,6 +6,7 @@
 script = ExtResource("1")
 nom = "Trait d'arcane"
 description = "Un éclat d'énergie violette."
+nature = 1
 degats = 16
 animation = 5
 couleur = Color(0.6627, 0.2392, 1, 1)

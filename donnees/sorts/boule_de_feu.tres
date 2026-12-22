@@ -6,6 +6,7 @@
 script = ExtResource("1")
 nom = "Boule de feu"
 description = "Enflamme la cible. Une flèche de la Rôdeuse déclenche alors un combo."
+nature = 1
 pa = 3
 degats = 21
 etat = 2

@@ -10,6 +10,7 @@ var pv := 1
 var pv_max := 1
 var vitesse := 10.0
 var puissance := 1.0
+var niveau := 1
 var boss := false
 var couleur := Color.WHITE
 ## Sorts d'un héros, ou attaques d'un monstre.

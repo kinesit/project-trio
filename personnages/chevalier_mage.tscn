@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://c2dwwnw5fj3cj"]
+
+[ext_resource type="Script" path="res://scripts/personnage.gd" id="1"]
+[ext_resource type="PackedScene" path="res://modeles/personnages/chevalier_mage.glb" id="2"]
+
+[node name="ChevalierMage" type="Node3D"]
+script = ExtResource("1")
+pose_repos = "chevalier_mage"
+hauteur = 2.5
+
+[node name="Corps" parent="." instance=ExtResource("2")]

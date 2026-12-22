@@ -1,6 +1,6 @@
 extends Node
 ## Joue tout seul, pour vérifier le jeu sans clavier. N'est jamais lancé en jouant normalement.
-## Équilibrage : godot --headless --fixed-fps 60 --path . res://tests/robot.tscn -- combats 20 (ajouter le numéro d'un fichier de donnees/rencontres pour un seul combat, en partant de 0)
+## Équilibrage : godot --headless --fixed-fps 60 --path . res://tests/robot.tscn -- combats 20 (ajouter le numéro d'un fichier de donnees/rencontres pour un seul combat, en partant de 0, puis un niveau pour essayer plus haut avec des monstres adaptés, puis la place de la classe à remplacer par le Chevalier mage)
 ## Parcours    : godot --headless --fixed-fps 60 --path . res://tests/robot.tscn -- parcours
 ## Images      : godot --path . res://tests/robot.tscn -- images /dossier/de/sortie (ajouter « sorts » pour voir aussi les sorts)
 
@@ -43,7 +43,10 @@ func _combats(nombre: int) -> void:
 		for adresse in [[0.15, 0.25], [0.4, 0.35]]:
 			_parade = adresse[0]
 			_esquive = adresse[1]
-			var niveau := r.niveau_conseille
+			var niveau := maxi(r.niveau_conseille, int(_args[3]) if _args.size() > 3 else 1)
+			Partie.equipe = Partie.CLASSES.slice(0, 3)
+			if _args.size() > 4 and int(_args[4]) < 3:
+				Partie.equipe[int(_args[4])] = Partie.CLASSES[3]
 			var gagnes := 0
 			var duree := 0.0
 			for i in nombre:
@@ -54,7 +57,9 @@ func _combats(nombre: int) -> void:
 
 
 func _un_combat(r: Rencontre, niveau: int) -> Array:
-	Partie.niveau = niveau
+	for x in Partie.CLASSES:
+		Partie.progres[x] = {"niveau": niveau, "xp": 0}
+	Partie.niveau_monstres = maxi(niveau, r.niveau_conseille)
 	Partie.potions = 3
 	Partie.plumes = 1
 	Partie.rencontre = r
@@ -134,6 +139,7 @@ func _parcours() -> void:
 	await _touche(KEY_E)
 	_verifier("le tableau s'ouvre", Zone.actuelle.interface.get_node("%Tableau").visible)
 	await _touche(KEY_ESCAPE)
+	await _choisir_equipe()
 	await _marcher_vers(Vector3(0, 0, 6))
 	await _touche(KEY_E)
 	await _attendre(1.0)
@@ -162,7 +168,8 @@ func _parcours() -> void:
 	for p in [Vector3(-2, 0, 8), Vector3(-4, 0, 3), Vector3(-4, 0, -10)]:
 		await _marcher_vers(p)
 	await _gagner("les guetteurs, après le pont", Vector3(-4, 0, -12), "Guet")
-	Partie.niveau = 4
+	for c in Partie.equipe:
+		Partie.progres[c] = {"niveau": 4, "xp": 0}
 	for p in [Vector3(3, 0, -16), Vector3(10, 0, -22), Vector3(8, 0, -30), Vector3(2, 0, -35)]:
 		await _marcher_vers(p)
 	await _gagner("le bras droit de Hak", Vector3(0.3, 0, -36.5), "BrasDroit")
@@ -172,6 +179,49 @@ func _parcours() -> void:
 	Partie.reliques.clear()
 	Partie.charger()
 	_verifier("la partie est sauvegardée", Partie.reliques.size() == 1 and Partie.vues.size() == 2)
+
+
+func _choisir_equipe() -> void:
+	await _marcher_vers(Vector3(-3.6, 0, -0.6))
+	await _touche(KEY_E)
+	var ecran := Zone.actuelle.get_node_or_null("ChoixEquipe") as ChoixEquipe
+	_verifier("l'estrade ouvre le choix des classes", ecran != null)
+	if ecran == null:
+		return
+	const CHEVALIER := "res://donnees/classes/chevalier_mage.tres"
+	ecran.voir(CHEVALIER)
+	ecran.get_node("%Places").get_child(0).pressed.emit()
+	_verifier("le chevalier mage prend la place 1", Partie.equipe[0] == CHEVALIER and Partie.equipe.size() == 3)
+	ecran.get_node("%Places").get_child(1).pressed.emit()
+	_verifier("changer de place échange les deux classes", Partie.equipe[1] == CHEVALIER and Partie.equipe[0].ends_with("mage.tres") and Partie.equipe[0] != CHEVALIER)
+	Partie.gagner_xp(Partie.xp_requise(1))
+	_verifier("seule l'équipe gagne de l'expérience", Partie.niveau_de(CHEVALIER) == 2 and Partie.niveau_de("res://donnees/classes/guerrier.tres") == 1)
+	for chemin in Partie.CLASSES:
+		var c: Classe = load(chemin)
+		var nombres := [1, 9, 10, 55, 99, 100].map(func(n: int) -> int: return c.sorts_appris(n).size())
+		_verifier("%s : 3 sorts au départ, 13 au niveau 100" % c.nom, nombres == [3, 3, 4, 8, 12, 13] and Classe.niveau_du_sort(12) == 100)
+	Partie.gagner_xp(10_000_000)
+	_verifier("le niveau s'arrête à 100", Partie.niveau_de(CHEVALIER) == 100 and Partie.xp_de(CHEVALIER) == 0)
+	Partie.equipe_changee.emit()
+	await _attendre(0.1)
+	_verifier("l'aura apparaît au niveau 100", Zone.actuelle.equipe.find_children("Aura", "", true, false).size() == 3)
+	Partie.progres.clear()
+	Partie.placer_classe(CHEVALIER, 0)
+	await _touche(KEY_ESCAPE)
+	Partie.equipe = Partie.CLASSES.slice(0, 3)
+	Partie.placer_classe(CHEVALIER, 0)
+	Partie.charger()
+	_verifier("l'équipe est sauvegardée", Partie.equipe[0] == CHEVALIER)
+	# Une partie d'avant les niveaux par classe : tout le monde garde le niveau de l'équipe.
+	var f := FileAccess.open(Partie.sauvegarde, FileAccess.WRITE)
+	f.store_string('{"version": 1, "niveau": 7, "xp": 12}')
+	f.close()
+	Partie.charger()
+	_verifier("une ancienne sauvegarde est reprise", Partie.CLASSES.all(func(c: String) -> bool: return Partie.niveau_de(c) == 7 and Partie.xp_de(c) == 12))
+	Partie.recommencer()
+	Partie.placer_classe(CHEVALIER, 0)
+	Partie.explications_vues = true
+	Partie.vues[Partie.VILLAGE] = true
 
 
 ## Lit un dialogue jusqu'au bout.
@@ -240,8 +290,11 @@ func _marcher_vers(but: Vector3) -> void:
 # ---------- Images ----------
 
 func _images(dossier: String) -> void:
+	if _args.size() > 2 and _args[2] == "sorts":
+		await _images_sorts(dossier)
+		return
 	for vue: Array in [["cite_blanche", "zones/cite_blanche", [Vector3(0, 0, 15), 0.0], [Vector3(-3, 0, 5), 0.7], [Vector3(3, 0, 8), -0.7], [Vector3(2, 0, -8), 3.1]],
-			["taverne", "taverne", [Vector3(0, 0, 1.5), 0.0]],
+			["taverne", "taverne", [Vector3(0, 0, 1.5), 0.0], [Vector3(-3.4, 0, 0.6), 0.75]],
 			["prairie", "zones/jolievalee", [Vector3(0, 0, 36), 0.0], [Vector3(-10, 0, 9), 1.1], [Vector3(17, 0, 10), -1.0], [Vector3(-4, 0, 3), 0.0], [Vector3(7, 0, -28), 0.5]],
 			["foret", "zones/foret", [Vector3(0, 0, 27), 0.0]]]:
 		Partie.vues["res://scenes/%s.tscn" % vue[1]] = true
@@ -264,6 +317,24 @@ func _images(dossier: String) -> void:
 	Zone.actuelle.interface.show()
 	Zone.actuelle.interface.boutique("La marchande", "Regarde, tout est frais !", 20, 60)
 	await _photo(dossier, "boutique")
+	get_tree().change_scene_to_file(Partie.TAVERNE)
+	await _attendre(0.3)
+	Zone.actuelle.interface.tableau(Zone.actuelle.get_node("Meubles/TableauQuetes").rencontres)
+	await _photo(dossier, "tableau")
+	Zone.actuelle.interface._fermer_tableau()
+	var ecran: ChoixEquipe = load("res://scenes/choix_equipe.tscn").instantiate()
+	Zone.actuelle.add_child(ecran)
+	await _attendre(0.3)
+	await _photo(dossier, "choix_equipe")
+	Partie.placer_classe(Partie.CLASSES[3], 0)
+	ecran._essayer(true)
+	await _attendre(0.5)
+	await _photo(dossier, "choix_equipe_100")
+	ecran.fermer()
+	Zone.actuelle.equipe.placer(Vector3(0, 0, 3), 0.0)
+	await _attendre(0.5)
+	await _photo(dossier, "aura")
+	Partie.recommencer()
 	get_tree().change_scene_to_file("res://scenes/carte.tscn")
 	await _attendre(0.3)
 	await _photo(dossier, "carte")
@@ -271,21 +342,32 @@ func _images(dossier: String) -> void:
 	get_tree().change_scene_to_file(Partie.COMBAT)
 	await _attendre(1.0)
 	await _photo(dossier, "combat_prairie")
-	if _args.size() < 3 or _args[2] != "sorts":
-		return
-	# Un sort de chaque sorte, pris en plein effet.
+
+
+## Un sort de chaque sorte, pris en plein effet, avec une équipe au niveau 100.
+func _images_sorts(dossier: String) -> void:
+	Partie.placer_classe(Partie.CLASSES[3], 0)
+	Partie.essai = true
+	Partie.niveau_monstres = 100
 	Partie.rencontre = load("res://donnees/rencontres/5_gardien_en_colere.tres")
 	get_tree().change_scene_to_file(Partie.COMBAT)
 	await _attendre(0.5)
 	var c: Combat = get_tree().current_scene
 	c.set_process_input(false)
 	await _attendre(1.0)
-	for essai in [["brise_garde", 0, 0.75], ["tourbillon", 0, 0.6], ["croix_ecarlate", 0, 1.0], ["boule_de_feu", 1, 0.55], ["givre", 1, 0.55], ["foudre", 1, 0.65], ["neant", 1, 1.0], ["siphon", 1, 0.55], ["double_tir", 2, 0.4], ["pluie_de_fleches", 2, 0.85], ["baume", 2, 0.6], ["rempart", 0, 0.25]]:
+	for essai in [["brise_garde", 0, 0.75], ["tourbillon", 0, 0.6], ["croix_ecarlate", 0, 1.0], ["boule_de_feu", 1, 0.55], ["givre", 1, 0.55], ["foudre", 1, 0.65], ["neant", 1, 1.0], ["siphon", 1, 0.55], ["double_tir", 2, 0.4], ["pluie_de_fleches", 2, 0.85], ["baume", 2, 0.6], ["rempart", 0, 0.25],
+			["jet_de_sable", 0, 0.55], ["pics_de_gres", 0, 0.65], ["vague_de_sable", 0, 0.65], ["tempete_de_sable", 0, 0.9], ["jugement_des_dunes", 0, 1.3],
+			["rayon_astral", 1, 0.65], ["pluie_de_meteores", 1, 0.85], ["blizzard", 1, 0.9], ["salve", 2, 0.75], ["bastion", 0, 0.35]]:
 		while not c.attend_choix:
 			await get_tree().process_frame
 			_jouer(c, {}) if not c.coup.is_empty() else null
 		c.attend_choix = false
 		c.interface.get_node("%Menu").hide()
+		for m in c.unites:
+			m.pv = m.pv_max
+			m.protege = false
+			m.perso.garde = false
+			m.etats.clear()
 		var s: Sort = load("res://donnees/sorts/%s.tres" % essai[0])
 		var l := c.cibles(s)
 		c._executer(c.unites[essai[1]], s, l[0] if l else null)
@@ -293,7 +375,9 @@ func _images(dossier: String) -> void:
 		await _photo(dossier, "sort_" + essai[0])
 		await _attendre(1.6)
 		c.attend_choix = true
-	c.interface.demander(c.actif)
+	c.unites[0].pa = 5
+	c.interface.demander(c.unites[0])
+	await _photo(dossier, "menu_100")
 	c.interface._prendre(c.unites[0].sorts[0])
 	await _photo(dossier, "cible")
 	c.interface.expliquer_defense()

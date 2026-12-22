@@ -1,6 +1,6 @@
 class_name Equipe
 extends CharacterBody3D
-## Le trio en exploration : le Guerrier mène, les deux autres suivent ses pas.
+## Le trio en exploration : la première classe choisie mène, les deux autres suivent ses pas.
 ## Flèches ou ZQSD (WASD sur un clavier anglais) pour marcher, Maj pour marcher lentement, clic droit pour tourner la vue.
 
 @export var vitesse := 6.0
@@ -18,7 +18,8 @@ var _traces: Array[Vector3] = []
 var _suiveurs: Array[Personnage] = []
 var _proche: Interactif
 
-@onready var _meneur: Personnage = $Guerrier
+var _meneur: Personnage
+
 @onready var _pivot: Node3D = $Pivot
 @onready var _bras: SpringArm3D = $Pivot/Bras
 
@@ -26,10 +27,34 @@ var _proche: Interactif
 func _ready() -> void:
 	add_to_group("equipe")
 	_bras.add_excluded_object(get_rid())
-	_suiveurs = [$Mage, $Rodeuse]
-	for p: Personnage in [_meneur] + _suiveurs:
-		p.changer_repos(Poses.DEBOUT)
+	Partie.equipe_changee.connect(_recomposer)
+	_composer()
 	placer(global_position, rotation.y)
+
+
+## Fait apparaître les trois classes choisies.
+func _composer() -> void:
+	for p: Personnage in [_meneur] + _suiveurs:
+		if p:
+			p.queue_free()
+	_suiveurs.clear()
+	var classes := Partie.classes()
+	for i in classes.size():
+		var p: Personnage = classes[i].modele.instantiate()
+		p.top_level = i > 0
+		add_child(p)
+		p.changer_repos(Poses.DEBOUT)
+		if Partie.niveau_de(Partie.equipe[i]) == Partie.NIVEAU_MAX:
+			p.montrer_aura(classes[i].couleur)
+		if i == 0:
+			_meneur = p
+		else:
+			_suiveurs.append(p)
+
+
+func _recomposer() -> void:
+	_composer()
+	placer(global_position, angle_camera)
 
 
 ## Pose le trio à un endroit, regard et caméra tournés vers « angle ».

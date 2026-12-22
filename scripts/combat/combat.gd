@@ -50,7 +50,10 @@ var _vue_but := Vector3(0, 1.5, 1.0)
 
 func _ready() -> void:
 	effets.camera = camera
-	rencontre = Partie.rencontre if Partie.rencontre else rencontre_test
+	rencontre = Partie.rencontre
+	if rencontre == null:
+		rencontre = rencontre_test
+		Partie.niveau_monstres = rencontre.niveau_conseille
 	if rencontre.decor:
 		add_child(rencontre.decor.instantiate())
 	_placer()
@@ -59,21 +62,30 @@ func _ready() -> void:
 
 
 func _placer() -> void:
-	var p := Partie.puissance()
 	var classes := Partie.classes()
 	for i in classes.size():
 		var c := classes[i]
-		var u := _creer(c.nom, c.modele, PLACES_HEROS[i], roundi(c.pv * Partie.vigueur()), c.vitesse, p, true)
+		var niveau := Partie.niveau_de(Partie.equipe[i])
+		var u := _creer(c.nom, c.modele, PLACES_HEROS[i], roundi(c.pv * Partie.vigueur(niveau)), c.vitesse, Partie.puissance(niveau), true)
+		u.niveau = niveau
 		u.couleur = c.couleur
-		u.sorts = c.sorts
+		u.sorts = c.sorts_appris(niveau)
+		if niveau == Partie.NIVEAU_MAX:
+			u.perso.montrer_aura(c.couleur)
+	var renfort := _renfort()
 	var places: Array = PLACES_MONSTRES[clampi(rencontre.monstres.size(), 1, 4)]
 	for i in mini(rencontre.monstres.size(), 4):
 		var m := rencontre.monstres[i]
-		var u := _creer(m.nom, m.modele, places[i], roundi(m.pv * rencontre.force_pv), m.vitesse, rencontre.force_degats, false)
+		var u := _creer(m.nom, m.modele, places[i], roundi(m.pv * rencontre.force_pv * renfort), m.vitesse, rencontre.force_degats * renfort, false)
 		u.boss = m.boss
 		u.attaques = m.attaques
 		u.couleur = Color("4b2a3a")
 		u.perso.rotation.y = u.angle()
+
+
+## Ce qui rend les monstres plus forts quand ils sont mis au niveau de l'équipe.
+func _renfort() -> float:
+	return Partie.force(Partie.niveau_monstres) / Partie.force(rencontre.niveau_conseille)
 
 
 func _creer(nom: String, modele: PackedScene, place: Vector3, pv: int, vitesse: float, puissance: float, heros: bool) -> Combattant:
@@ -172,9 +184,9 @@ func stock(s: Sort) -> int:
 func utilisable(u: Combattant, s: Sort) -> bool:
 	if u.pa < s.pa or (s.objet and stock(s) <= 0):
 		return false
-	if s.cible == Sort.Cible.SOI:
-		return not u.protege
-	return s.cible == Sort.Cible.TOUS_LES_ENNEMIS or not cibles(s).is_empty()
+	if s.animation == Sort.Animation_.PROTECTION:
+		return _allies_vises(u, s, null).any(func(h: Combattant) -> bool: return not h.protege)
+	return s.cible in [Sort.Cible.TOUS_LES_ENNEMIS, Sort.Cible.TOUS_LES_ALLIES, Sort.Cible.SOI] or not cibles(s).is_empty()
 
 
 func cibles(s: Sort) -> Array[Combattant]:
@@ -186,6 +198,13 @@ func cibles(s: Sort) -> Array[Combattant]:
 		Sort.Cible.ALLIE_A_TERRE:
 			return unites.filter(func(u: Combattant) -> bool: return u.heros and not u.vivant())
 	return []
+
+
+## Les héros touchés par un soin ou une protection.
+func _allies_vises(u: Combattant, s: Sort, t: Combattant) -> Array[Combattant]:
+	if s.cible == Sort.Cible.TOUS_LES_ALLIES:
+		return vivants(true)
+	return [t if t else u]
 
 
 ## Appelé par l'interface. sort = null pour finir le tour.
@@ -219,23 +238,30 @@ func _executer(u: Combattant, s: Sort, t: Combattant) -> void:
 		cadrer(0.6, 1.1)
 	match s.animation:
 		Sort.Animation_.PROTECTION:
-			u.protege = true
-			u.perso.garde = true
 			Sons.jouer("parade")
-			u.perso.poser(Poses.GARDE, 0.18)
-			effets.cercle(u.pieds(), s.couleur, 1.4)
-			effets.onde(u.perso.milieu(), s.couleur)
+			for h in _allies_vises(u, s, t):
+				h.protege = true
+				h.perso.garde = true
+				h.perso.poser(Poses.GARDE, 0.18)
+				effets.cercle(h.pieds(), s.couleur, 1.4)
+				effets.onde(h.perso.milieu(), s.couleur)
+				effets.halo(h.pieds(), s.couleur)
+			interface.actualiser()
 			await attendre(0.5)
 		Sort.Animation_.SOIN, Sort.Animation_.OBJET:
 			u.perso.poser(Poses.BRAS_LEVES, 0.25)
 			await attendre(0.25)
-			effets.cercle(t.pieds(), s.couleur)
-			effets.halo(t.pieds(), s.couleur)
+			var soignes := _allies_vises(u, s, t)
+			for h in soignes:
+				effets.cercle(h.pieds(), s.couleur)
+				effets.halo(h.pieds(), s.couleur)
 			await attendre(0.3)
 			if s.cible == Sort.Cible.ALLIE_A_TERRE:
 				await _relever(t)
 			else:
-				soigner(t, s.soin if s.objet else roundi(s.soin * u.puissance))
+				for h in soignes:
+					# Un objet soigne selon le niveau de celui qui le reçoit.
+					soigner(h, roundi(s.soin * (Partie.force(h.niveau) if s.objet else u.puissance)))
 			await attendre(0.35)
 		_:
 			inflige = await _attaquer(u, s, t)
@@ -338,8 +364,103 @@ func _attaquer(u: Combattant, s: Sort, t: Combattant) -> int:
 			p.poser(Poses.ABATTRE, 0.12, Tween.EASE_IN)
 			for v in victimes:
 				effets.cercle(v.pieds(), c, 1.9 if v.boss else 1.1)
-				effets.glace(v.pieds(), 1.2 if v.boss else 0.65)
+				effets.pics(v.pieds(), Color("c9f4ff"), Color("79cdf2"), 1.2 if v.boss else 0.65)
 			await attendre(0.16)
+		Sort.Animation_.PICS:
+			Sons.jouer("magie")
+			effets.cercle(u.pieds(), c, 1.4)
+			p.poser(Poses.DEUX_MAINS, 0.28, Tween.EASE_OUT)
+			await attendre(0.3)
+			p.poser(Poses.ABATTRE, 0.1, Tween.EASE_IN)
+			_secousse = 0.2
+			for v in victimes:
+				effets.cercle(v.pieds(), c, 1.9 if v.boss else 1.2)
+				effets.pics(v.pieds(), c.lightened(0.25), c.darkened(0.2), 1.2 if v.boss else 0.7)
+				effets.etincelles(v.pieds(), c, 20, 6.0, 0.12)
+			await attendre(0.16)
+		Sort.Animation_.VAGUE:
+			Sons.jouer("magie")
+			effets.cercle(u.pieds(), c, 1.5)
+			p.poser(Poses.ARME_LEVEE, 0.26, Tween.EASE_OUT)
+			await attendre(0.3)
+			p.poser(Poses.COUP, 0.1, Tween.EASE_IN)
+			cadrer(1.6, 1.08)
+			effets.vague(u.place.x + 1.2, 7.0, c, 0.55)
+			await attendre(0.4)
+		Sort.Animation_.TORNADE:
+			Sons.jouer("magie")
+			effets.cercle(u.pieds(), c, 1.5)
+			p.poser(Poses.BRAS_LEVES, 0.3, Tween.EASE_OUT)
+			await attendre(0.35)
+			cadrer(2.2, 1.12)
+			for v in victimes:
+				effets.cercle(v.pieds(), c, 2.0 if v.boss else 1.3, 1.2)
+				effets.tornade(v.pieds(), c, 1.5 if v.boss else 0.95, v.perso.hauteur * 1.35)
+			await attendre(0.75)
+			p.poser(Poses.LANCER, 0.1, Tween.EASE_IN)
+		Sort.Animation_.RAYON:
+			Sons.jouer("magie")
+			effets.cercle(u.pieds(), c, 1.5, 1.2)
+			p.poser(Poses.INCANTER, 0.35, Tween.EASE_OUT)
+			await attendre(0.45)
+			p.poser(Poses.LANCER, 0.08, Tween.EASE_IN)
+			effets.rayon(p.milieu() + Vector3(0.6, 0.2, 0), t.perso.milieu(), c)
+			effets.explosion(t.perso.milieu(), c, 1.8)
+			interface.flash()
+			Sons.jouer("tonnerre")
+			await attendre(0.08)
+		Sort.Animation_.METEORES:
+			Sons.jouer("magie")
+			effets.cercle(u.pieds(), c, 1.8, 1.4)
+			p.poser(Poses.BRAS_LEVES, 0.35, Tween.EASE_OUT)
+			await attendre(0.4)
+			cadrer(2.5, 1.06)
+			for i in 4:
+				for v in victimes:
+					var chute := v.pieds() + Vector3(randf_range(-0.8, 0.8), 0.3, randf_range(-0.6, 0.6))
+					effets.projectile(chute + Vector3(-3, 8, -1), chute, c, 0.34, 0.3)
+				await attendre(0.13)
+				_secousse = 0.18
+			await attendre(0.17)
+			for v in victimes:
+				effets.explosion(v.perso.milieu(), c, 1.7)
+			Sons.jouer("tonnerre")
+		Sort.Animation_.RAFALE:
+			var pluie := 0
+			for i in 5:
+				p.poser(Poses.BANDER, 0.1, Tween.EASE_OUT)
+				await attendre(0.12)
+				p.poser(Poses.DECOCHER, 0.05, Tween.EASE_IN)
+				Sons.jouer("esquive")
+				effets.fleche(p.main_3d(true), t.perso.milieu() + Vector3(0, randf_range(-0.4, 0.4), 0), c, 0.16)
+				await attendre(0.16)
+				pluie += await _toucher(u, s, victimes, 0.2, i == 4)
+				if not t.vivant():
+					break
+			return pluie
+		Sort.Animation_.LAME_GEANTE:
+			Sons.jouer("combo")
+			effets.cercle(u.pieds(), c, 2.0, 1.6)
+			effets.colonne(u.pieds(), c, 0.9, 7.0, 0.9)
+			effets.halo(u.pieds(), c, 24)
+			p.poser(Poses.DEUX_MAINS, 0.4, Tween.EASE_OUT)
+			await attendre(0.5)
+			cadrer(2.4, 1.02)
+			var centre := Vector3.ZERO
+			for v in victimes:
+				centre += v.pieds() / victimes.size()
+			effets.cercle(centre, c, 3.2, 1.4)
+			effets.lame_geante(centre, c, 0.75)
+			await attendre(0.62)
+			p.poser(Poses.ABATTRE, 0.1, Tween.EASE_IN)
+			await attendre(0.1)
+			_secousse = 0.5
+			for v in victimes:
+				effets.explosion(v.perso.milieu(), c, 2.4)
+				effets.colonne(v.pieds(), c, 1.3, 7.0)
+			effets.etincelles(centre + Vector3.UP * 0.5, c, 50, 10.0, 0.14)
+			interface.flash()
+			Sons.jouer("tonnerre")
 		Sort.Animation_.ECLAIR:
 			Sons.jouer("magie")
 			effets.cercle(u.pieds(), c)
@@ -367,7 +488,7 @@ func _attaquer(u: Combattant, s: Sort, t: Combattant) -> int:
 			effets.cercle(u.pieds(), c, 1.8, 1.4)
 			p.poser(Poses.DEUX_MAINS, 0.35, Tween.EASE_OUT)
 			await attendre(0.35)
-			effets.sphere(Vector3(x, 2.1, 1.6))
+			effets.sphere(Vector3(x, 2.1, 1.6), c)
 			effets.cercle(Vector3(x, 0, 1.6), c, 2.6)
 			await attendre(0.85)
 			p.poser(Poses.LANCER, 0.1, Tween.EASE_IN)
@@ -429,12 +550,16 @@ func _toucher(u: Combattant, s: Sort, victimes: Array[Combattant], part := 1.0, 
 		# Combos : un état posé par un héros, exploité par un autre.
 		if s.degats:
 			var classe := u.perso.pose_repos
-			if classe == "mage" and t.etats.has(Sort.Etat.BRISE):
+			if classe in ["mage", "chevalier_mage"] and t.etats.has(Sort.Etat.BRISE):
 				combos.append([Sort.Etat.BRISE, t])
 			if classe == "rodeuse" and t.etats.has(Sort.Etat.EN_FEU):
 				combos.append([Sort.Etat.EN_FEU, t])
 			if classe == "guerrier" and t.etats.has(Sort.Etat.MARQUE) and _heros("rodeuse"):
 				combos.append([Sort.Etat.MARQUE, t])
+			if classe == "mage" and t.etats.has(Sort.Etat.ENSABLE):
+				combos.append([Sort.Etat.ENSABLE, t])
+			if classe == "chevalier_mage" and t.etats.has(Sort.Etat.RALENTI) and s.etat != Sort.Etat.RALENTI:
+				combos.append([Sort.Etat.RALENTI, t])
 		if s.etat != Sort.Etat.AUCUN and not t.etats.has(s.etat):
 			t.etats[s.etat] = 3
 			interface.texte(t, CombatInterface.NOMS_ETATS[s.etat], "or")
@@ -468,6 +593,19 @@ func _combo(u: Combattant, etat: Sort.Etat, t: Combattant) -> void:
 				effets.explosion(v.perso.milieu(), Color("ff8a3c"), 1.8)
 				effets.colonne(v.pieds(), Color("ff5a1e"), 1.0, 4.0)
 				blesser(u, v, 18, Color("ff8a3c"), true)
+		Sort.Etat.ENSABLE:
+			interface.annoncer("Combo : Éclats de verre", "or")
+			effets.cercle(t.pieds(), Color("ffe2a0"), 1.8)
+			await attendre(0.3)
+			effets.pics(t.pieds(), Color("fff6d8"), Color("9fe8f0"), 0.8)
+			effets.explosion(t.perso.milieu(), Color("bff4ff"), 1.8)
+			blesser(u, t, 28, Color("bff4ff"), true)
+		Sort.Etat.RALENTI:
+			interface.annoncer("Combo : Sables mouvants", "or")
+			effets.cercle(t.pieds(), Color("e8b862"), 2.0)
+			effets.tornade(t.pieds(), Color("e8b862"), 1.3, 2.6, 0.7)
+			await attendre(0.5)
+			blesser(u, t, 26, Color("e8b862"), true)
 		Sort.Etat.MARQUE:
 			var r := _heros("rodeuse")
 			interface.annoncer("Combo : Tir d'exécution", "or")
@@ -496,6 +634,8 @@ func blesser(par: Combattant, t: Combattant, degats: float, couleur := Color("ff
 	var v := degats * (par.puissance if par else 1.0) * randf_range(0.93, 1.07)
 	if t.etats.has(Sort.Etat.MARQUE):
 		v *= 1.2
+	if par and par.etats.has(Sort.Etat.ENSABLE):
+		v *= 0.85
 	if t.protege:
 		v *= 0.5
 	var pv := maxi(1, roundi(v))
@@ -543,7 +683,7 @@ func _relever(t: Combattant) -> void:
 func _tour_monstre(u: Combattant) -> void:
 	if u.etats.has(Sort.Etat.EN_FEU):
 		effets.colonne(u.pieds(), Color("ff7a2e"), 0.6, 2.4, 0.4)
-		blesser(null, u, (14 if u.boss else 9) * Partie.puissance(), Color("ff7a2e"))
+		blesser(null, u, (14 if u.boss else 9) * Partie.force(Partie.niveau_equipe()), Color("ff7a2e"))
 		await attendre(0.4)
 		if not u.vivant():
 			return
@@ -556,9 +696,9 @@ func _tour_monstre(u: Combattant) -> void:
 	var a: Attaque = u.attaques.filter(func(x: Attaque) -> bool: return blesse or not x.si_blesse).pick_random()
 	var heros := vivants(true)
 	var cible: Combattant = heros.pick_random()
-	for h in heros:
-		if h.protege:
-			cible = h
+	var proteges := heros.filter(func(h: Combattant) -> bool: return h.protege)
+	if proteges:
+		cible = proteges.pick_random()
 	u.perso.occupe = true
 	interface.annoncer(a.nom + (" (tous)" if a.touche_tous else ""), "rouge")
 	interface.montrer_defense(true)
@@ -781,12 +921,14 @@ func _victoire() -> void:
 		u.perso.occupe = true
 		u.perso.poser(Poses.VICTOIRE.get(u.perso.pose_repos, {}), 0.35)
 	await attendre(1.8)
-	var x := roundi(rencontre.xp * (0.6 if Partie.gagnees.has(rencontre.resource_path) else 1.0))
-	var niveaux := Partie.gagner_xp(x)
+	var x := roundi(_xp() * (0.6 if Partie.gagnees.has(rencontre.resource_path) else 1.0))
+	var nouvelles := Partie.gagner_xp(x)
 	Partie.pieces += rencontre.pieces
 	var texte := "+%d XP, +%d pièces d'or." % [x, rencontre.pieces]
-	if niveaux:
-		texte += " Ton équipe passe au niveau %d !" % Partie.niveau
+	if Partie.essai:
+		texte = "+%d pièces d'or. Pas d'expérience en mode essai." % rencontre.pieces
+	if nouvelles:
+		texte += "\n\n" + "\n".join(nouvelles) + "\n"
 	if rencontre.relique and not Partie.reliques.has(rencontre.relique.resource_path):
 		Partie.reliques[rencontre.relique.resource_path] = true
 		texte += "\n\nRelique trouvée : %s\n%s\n" % [rencontre.relique.nom, rencontre.relique.description]
@@ -794,10 +936,15 @@ func _victoire() -> void:
 	Partie.finir_combat(true)
 
 
+## L'expérience suit le niveau des monstres.
+func _xp() -> float:
+	return rencontre.xp * float(Partie.xp_requise(Partie.niveau_monstres)) / Partie.xp_requise(rencontre.niveau_conseille)
+
+
 func _defaite() -> void:
 	fini = true
 	await attendre(0.8)
-	Partie.gagner_xp(roundi(rencontre.xp * 0.25))
+	Partie.gagner_xp(roundi(_xp() * 0.25))
 	Partie.potions = maxi(Partie.potions, 3)
 	Partie.plumes = maxi(Partie.plumes, 1)
 	await interface.panneau("Ton équipe est à terre", _bilan() + "\nAstuce : commence par l'esquive, plus facile que la parade.", "Retour à la taverne")

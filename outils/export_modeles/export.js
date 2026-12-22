@@ -55,7 +55,7 @@ window.toutExporter = async () => {
   const t = body("tavernier", { pieds: {} }); boots(t, "#4a3a32", "#6b4128"); belt(t, "#f3ead6", "#f3ead6"); add(t.torso, "box", "#f3ead6", [0, .35, .2], [.32, .46, .03], [-.1, 0, 0], .012); add(t.head, "ball", "#6b4128", [0, .075, .17], [.15, .05, .06], [0, 0, 0], .01);
   F["personnages/tavernier"] = await glb(cuire(t.root, articule(t)));
   for (const [k, n] of [["champi", "champignard"], ["cloche", "chauve_cloche"], ["golem", "gros_caillou"]]) { const r = MODEL[k](); F["monstres/" + n] = await glb(cuire(r.root, articule(r))); }
-  for (const k of ["fermier", "villageoise"]) { const r = GENS[k](); F["personnages/" + k] = await glb(cuire(r.root, articule(r))); }
+  for (const k of ["fermier", "villageoise", "chevalier_mage"]) { const r = GENS[k](); F["personnages/" + k] = await glb(cuire(r.root, articule(r))); }
   for (const k of ["bandit", "chef_bandit"]) { const r = GENS[k](); F["monstres/" + k] = await glb(cuire(r.root, articule(r))); }
   for (const k in BETES) { const r = BETES[k](); F["monstres/" + k] = await glb(cuire(r.root, articule(r))); }
   for (const k in OBJETS) { const p = new THREE.Group(); OBJETS[k](p); const m = new Map([[p, k]]); p.traverse(o => { if (o.name) m.set(o, o.name); }); F["objets/" + k] = await glb(cuire(p, m)); }

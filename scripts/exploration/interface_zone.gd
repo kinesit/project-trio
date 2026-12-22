@@ -12,6 +12,7 @@ func _ready() -> void:
 	%Suite.pressed.connect(_suite)
 	%Fermer.pressed.connect(_fermer_tableau)
 	%Recommencer.pressed.connect(_recommencer)
+	%ANiveau.toggled.connect(_changer_niveau)
 	%Boutique.hide()
 	%Potion.pressed.connect(_acheter.bind("potion"))
 	%Plume.pressed.connect(_acheter.bind("plume"))
@@ -20,8 +21,10 @@ func _ready() -> void:
 
 
 func actualiser() -> void:
-	%Niveau.text = "Niveau %d     %s     Potions : %d     Plumes : %d     Or : %d%s" % [Partie.niveau,
-		"niveau maximum" if Partie.niveau == Partie.NIVEAU_MAX else "%d / %d XP" % [Partie.xp, Partie.xp_requise()], Partie.potions, Partie.plumes, Partie.pieces,
+	var niveaux: Array[String] = []
+	for c in Partie.equipe:
+		niveaux.append("%s %d" % [load(c).nom, Partie.niveau_de(c)])
+	%Niveau.text = "%s%s     Potions : %d     Plumes : %d     Or : %d%s" % ["Mode essai     " if Partie.essai else "", ", ".join(niveaux), Partie.potions, Partie.plumes, Partie.pieces,
 		"     Reliques : %d" % Partie.reliques.size() if Partie.reliques else ""]
 
 
@@ -73,8 +76,14 @@ func _unhandled_input(e: InputEvent) -> void:
 			_fermer_boutique()
 
 
+var _rencontres: Array[Rencontre] = []
+
+
 func tableau(rencontres: Array[Rencontre]) -> void:
+	_rencontres = rencontres
 	Zone.actuelle.equipe.bloque = true
+	%ANiveau.text = "Monstres à notre niveau (%d)" % Partie.niveau_equipe()
+	%ANiveau.set_pressed_no_signal(Partie.monstres_a_niveau)
 	%Recommencer.text = "Recommencer à zéro"
 	for e in %Quetes.get_children():
 		%Quetes.remove_child(e)
@@ -85,16 +94,23 @@ func tableau(rencontres: Array[Rencontre]) -> void:
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.custom_minimum_size = Vector2(0, 58)
 		var gagnee := Partie.gagnees.has(r.resource_path)
-		b.text = "%s\nNiveau conseillé : %d%s" % [r.nom, r.niveau_conseille, ", déjà gagné" if gagnee else ""]
+		b.text = "%s\n%s : %d%s" % [r.nom, "Niveau des monstres" if Partie.monstres_a_niveau else "Niveau conseillé",
+			maxi(r.niveau_conseille, Partie.niveau_equipe()) if Partie.monstres_a_niveau else r.niveau_conseille, ", déjà gagné" if gagnee else ""]
 		if not ouverte:
 			b.text = "%s\nGagne le combat précédent pour l'ouvrir" % r.nom
 			b.disabled = true
-		b.pressed.connect(func() -> void: Partie.lancer_combat(r))
+		b.pressed.connect(func() -> void: Partie.lancer_combat(r, "", Partie.monstres_a_niveau))
 		%Quetes.add_child(b)
 		ouverte = gagnee
 	%Tableau.show()
 	if %Quetes.get_child_count():
 		%Quetes.get_child(0).grab_focus()
+
+
+func _changer_niveau(oui: bool) -> void:
+	Partie.monstres_a_niveau = oui
+	Partie.sauver()
+	tableau(_rencontres)
 
 
 func _fermer_tableau() -> void:
@@ -129,7 +145,7 @@ func boutique(nom: String, bonjour: String, prix_potion: int, prix_plume: int) -
 func _actualiser_boutique() -> void:
 	actualiser()
 	%Or.text = "Tu as %d pièces d'or." % Partie.pieces
-	%Potion.text = "Potion, rend 50 PV : %d or (tu en as %d)" % [_prix.potion, Partie.potions]
+	%Potion.text = "Potion, soigne un allié : %d or (tu en as %d)" % [_prix.potion, Partie.potions]
 	%Plume.text = "Plume, relève un allié : %d or (tu en as %d)" % [_prix.plume, Partie.plumes]
 	%Potion.visible = _prix.potion > 0
 	%Plume.visible = _prix.plume > 0

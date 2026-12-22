@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://uiwngx17s0iq"]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Flèche de ronces"
+description = "Des ronces brisent la garde de la cible."
+pa = 3
+degats = 26
+etat = 1
+animation = 10
+couleur = Color(0.5608, 0.8314, 0.3529, 1)

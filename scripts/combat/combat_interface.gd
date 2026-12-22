@@ -2,7 +2,7 @@ class_name CombatInterface
 extends CanvasLayer
 ## Tout ce qui s'affiche par-dessus le combat : ordre des tours, cartes, menu, cercles de parade.
 
-const NOMS_ETATS := {Sort.Etat.BRISE: "Brisé", Sort.Etat.EN_FEU: "En feu", Sort.Etat.RALENTI: "Ralenti", Sort.Etat.MARQUE: "Marqué"}
+const NOMS_ETATS := {Sort.Etat.BRISE: "Brisé", Sort.Etat.EN_FEU: "En feu", Sort.Etat.RALENTI: "Ralenti", Sort.Etat.MARQUE: "Marqué", Sort.Etat.ENSABLE: "Ensablé"}
 const COULEURS := {"": Color("fff4df"), "or": Color("ffd35c"), "rouge": Color("ffa08c"), "vert": Color("9dff9a")}
 const FOND := Color("2c1838")
 
@@ -84,6 +84,7 @@ func _creer_carte(u: Combattant) -> void:
 	nom.theme_type_variation = "Titre"
 	nom.add_theme_font_size_override("font_size", 21)
 	nom.text = u.nom
+	nom.clip_text = true
 	var barre := _barre(Color("6fdc7a"))
 	var pv := Label.new()
 	pv.add_theme_font_size_override("font_size", 16)
@@ -128,7 +129,7 @@ func actualiser() -> void:
 		c.barre.value = 100.0 * u.pv / u.pv_max
 		var infos: Array[String] = ["%d / %d PV" % [u.pv, u.pv_max] if u.vivant() else "À terre"]
 		if u.protege:
-			infos.append("rempart")
+			infos.append("protégé")
 		if u.pa_bonus:
 			infos.append("+%d PA" % u.pa_bonus)
 		c.pv.text = ", ".join(infos)
@@ -243,28 +244,37 @@ func _remplir() -> void:
 		var l: Array[Sort] = combat.actions(_heros)
 		for i in l.size():
 			var s := l[i]
-			var nom := "%d. %s" % [i + 1, s.nom] + (" ×%d" % combat.stock(s) if s.objet else "")
-			var b := _bouton(nom, "%d PA" % s.pa)
+			# Les touches 1 à 9, puis 0, choisissent les dix premières actions.
+			var nom := ("%d. " % ((i + 1) % 10) if i < 10 else "") + s.nom + (" ×%d" % combat.stock(s) if s.objet else "")
+			var b := _bouton(nom, "%d PA" % s.pa, l.size() > 9)
 			b.disabled = not combat.utilisable(_heros, s)
 			b.pressed.connect(_prendre.bind(s))
-			b.mouse_entered.connect(func() -> void: _aide.text = s.description)
-			b.focus_entered.connect(func() -> void: _aide.text = s.description)
+			b.mouse_entered.connect(func() -> void: _aide.text = s.resume())
+			b.focus_entered.connect(func() -> void: _aide.text = s.resume())
 
 
-func _bouton(gauche: String, droite: String) -> Button:
+## « petit » : pour faire tenir tous les sorts d'un héros de haut niveau.
+func _bouton(gauche: String, droite: String, petit := false) -> Button:
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(196, 44)
+	b.custom_minimum_size = Vector2(214 if petit else 196, 32 if petit else 44)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.text = gauche
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.add_theme_font_size_override("font_size", 18)
+	b.add_theme_font_size_override("font_size", 15 if petit else 18)
+	if petit:
+		for etat in ["normal", "hover", "pressed", "disabled"]:
+			var s: StyleBox = b.get_theme_stylebox(etat).duplicate()
+			s.content_margin_left = 9
+			s.content_margin_top = 3
+			s.content_margin_bottom = 3
+			b.add_theme_stylebox_override(etat, s)
 	var l := Label.new()
 	l.text = droite
 	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	l.offset_right = -12
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", 16)
+	l.add_theme_font_size_override("font_size", 14 if petit else 16)
 	l.add_theme_color_override("font_color", COULEURS.or)
 	b.add_child(l)
 	_liste.add_child(b)
@@ -331,7 +341,9 @@ func _unhandled_input(e: InputEvent) -> void:
 	var n: int = e.physical_keycode - KEY_1
 	if e.physical_keycode >= KEY_KP_1 and e.physical_keycode <= KEY_KP_9:
 		n = e.physical_keycode - KEY_KP_1
-	if n >= 0 and n < 9:
+	if e.physical_keycode in [KEY_0, KEY_KP_0]:
+		n = 9
+	if n >= 0 and n < 10:
 		if _sort and n < _cibles.size():
 			_cliquer(_cibles[n])
 		elif not _sort and n < combat.actions(_heros).size():

@@ -7,6 +7,7 @@ const REPOS := {
 	"guerrier": {"arm": 0.42, "rz": -0.5, "er": -0.35, "arl": -0.5, "lz": 0.42, "el": -0.45, "lean": 0.16, "turn": 0.3, "y": -0.07, "ll": -0.42, "lr": 0.36},
 	"mage": {"arm": -0.3, "rz": -0.32, "er": -0.65, "arl": -0.45, "lz": 0.4, "el": -1.1, "lean": -0.05, "turn": -0.2, "y": 0.0, "ll": -0.14, "lr": 0.1},
 	"rodeuse": {"arm": 0.5, "rz": -0.42, "er": -1.05, "arl": -0.3, "lz": 0.26, "el": -0.3, "lean": 0.02, "turn": 0.5, "y": -0.02, "ll": -0.24, "lr": 0.14},
+	"chevalier_mage": {"arm": 0.12, "rz": -0.55, "er": -0.1, "arl": 0.1, "lz": 0.36, "el": -0.5, "lean": -0.04, "turn": 0.22, "y": -0.03, "ll": -0.22, "lr": 0.2},
 	"habitant": {"arm": 0.05, "rz": -0.18, "er": -0.25, "arl": 0.05, "lz": 0.18, "el": -0.25, "lean": 0.0, "turn": 0.0, "y": 0.0, "ll": 0.0, "lr": 0.0},
 }
 ## En exploration, les trois héros marchent buste droit.
@@ -15,6 +16,7 @@ const VICTOIRE := {
 	"guerrier": {"arm": -2.9, "er": 0.0, "rz": -0.25, "arl": 0.2, "lean": -0.08},
 	"mage": {"arl": -2.2, "el": -0.5, "lz": 0.6, "arm": -0.8, "lean": -0.12},
 	"rodeuse": {"arl": -2.7, "el": 0.0, "lz": 0.3, "arm": 0.4, "er": -1.4, "lean": -0.05},
+	"chevalier_mage": {"arm": -2.6, "er": -0.2, "rz": -0.4, "arl": -0.3, "el": -1.3, "lean": -0.1},
 }
 const GARDE := {"arm": -1.15, "er": -1.25, "rz": 0.15, "arl": -1.15, "el": -1.25, "lz": -0.15, "lean": 0.2}
 const PARADE := {"arm": -1.5, "er": -1.3, "rz": 0.1, "arl": -1.5, "el": -1.3, "lz": -0.1, "lean": -0.12}

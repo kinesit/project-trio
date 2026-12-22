@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://bbe1ds08v8iso"]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Croix du lion"
+description = "Deux coups croisés très puissants."
+pa = 4
+degats = 46
+animation = 2
+couleur = Color(1, 0.6902, 0.2275, 1)

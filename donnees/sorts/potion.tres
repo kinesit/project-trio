@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1")
 nom = "Potion"
-description = "Rend 50 PV à un allié."
+description = "Soigne un allié : 50 PV au niveau 1, davantage ensuite."
 pa = 1
 cible = 2
 soin = 50

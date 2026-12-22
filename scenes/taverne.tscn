@@ -24,6 +24,7 @@
 [ext_resource type="Script" path="res://scripts/donnees/rencontre.gd" id="22"]
 [ext_resource type="PackedScene" path="res://objets/tableau_quetes.tscn" id="23"]
 [ext_resource type="PackedScene" path="res://objets/porte.tscn" id="24"]
+[ext_resource type="PackedScene" path="res://objets/choix_classes.tscn" id="25"]
 
 [sub_resource type="Environment" id="s1"]
 background_mode = 1
@@ -219,18 +220,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 0, -5.7)
 [node name="Tonneau3" parent="Meubles" instance=ExtResource("13")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -6.8)
 
-[node name="Table" parent="Meubles" instance=ExtResource("14")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -1)
-
-[node name="Tabouret" parent="Meubles" instance=ExtResource("15")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.3033, 0, -0.18127)
-
-[node name="Tabouret2" parent="Meubles" instance=ExtResource("15")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8109, 0, -0.3803)
-
-[node name="Tabouret3" parent="Meubles" instance=ExtResource("15")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3731, 0, -2.4444)
-
 [node name="Table2" parent="Meubles" instance=ExtResource("14")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 0, 4)
 
@@ -262,11 +251,15 @@ rayon = 3.4
 texte = "Bienvenue au Croissant, vous trois !
 Hak et ses bandits cherchent les reliques légendaires. On les a vus dans la prairie de JolieValée.
 Les Champignards tapent fort mais lentement. Regarde leur élan, et pare au dernier moment.
+Pour changer d'équipe, va voir l'estrade, près de la cheminée. Chaque classe garde son niveau.
 Reviens te reposer ici quand tu veux : je te donnerai des potions."
 
 [node name="TableauQuetes" parent="Meubles" instance=ExtResource("23")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -7.3)
 rencontres = Array[ExtResource("22")]([ExtResource("17"), ExtResource("18"), ExtResource("19"), ExtResource("20"), ExtResource("21")])
+
+[node name="ChoixClasses" parent="Meubles" instance=ExtResource("25")]
+transform = Transform3D(0.76484, 0, 0.64422, 0, 1, 0, -0.64422, 0, 0.76484, -6.2, 0, -2.2)
 
 [node name="PorteVillage" parent="Murs" instance=ExtResource("24")]
 transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 0, 0, 7.75)

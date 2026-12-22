@@ -4,7 +4,7 @@ extends Node3D
 ## Les bras, jambes, tête... du modèle sont retrouvés par leur nom (armL, legR, head...).
 
 ## Pose de repos, voir scripts/poses.gd. « aucune » garde celle du modèle.
-@export_enum("aucune", "guerrier", "mage", "rodeuse", "habitant") var pose_repos := "aucune"
+@export_enum("aucune", "guerrier", "mage", "rodeuse", "habitant", "chevalier_mage") var pose_repos := "aucune"
 ## Hauteur en mètres : sert à placer le nom, les dégâts et les effets.
 @export var hauteur := 2.5
 ## Coché pour les monstres volants : ils flottent et battent des ailes.
@@ -144,3 +144,14 @@ func main_3d(gauche := false) -> Vector3:
 
 func milieu() -> Vector3:
 	return global_position + Vector3(0, hauteur * 0.52, 0.2)
+
+
+## L'aura du niveau maximum, dans la couleur de la classe.
+func montrer_aura(couleur: Color) -> void:
+	if has_node("Aura"):
+		return
+	var a := Aura.new()
+	a.name = "Aura"
+	a.couleur = couleur
+	a.hauteur = hauteur
+	add_child(a)

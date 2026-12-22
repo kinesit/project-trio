@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://bnfaqathxggp6"]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Flèche de l'aube"
+description = "Une flèche de lumière traverse la cible."
+nature = 1
+pa = 5
+degats = 78
+animation = 20
+couleur = Color(1, 0.8784, 0.4784, 1)

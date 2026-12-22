@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1")
 nom = "Brise-garde"
-description = "Brise la cible. Un sort du Mage déclenche alors un combo."
+description = "Brise la cible. Un sort du Mage ou un coup du Chevalier mage déclenche alors un combo."
 pa = 3
 degats = 19
 etat = 1
