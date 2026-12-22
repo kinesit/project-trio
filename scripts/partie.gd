@@ -4,25 +4,25 @@ extends Node
 
 const NIVEAU_MAX := 100
 const DERNIERE_ETAPE := 100
-const SAC_MAX := 150
+const SAC_MAX := 200
 ## Les sortes d'objets. Les trois premières changent l'apparence du héros.
-const PIECES: Array[String] = ["arme", "cape", "tenue", "coiffe", "amulette", "anneau", "ceinture", "bottes"]
+const PIECES: Array[String] = ["arme", "cape", "tenue", "coiffe", "amulette", "anneau", "ceinture", "bottes", "chapeau", "etendard", "lanterne"]
 const VISIBLES: Array[String] = ["arme", "cape", "tenue"]
 ## Les cases d'un héros : deux anneaux, et six cases pour les objets runiques.
-const CASES: Array[String] = ["coiffe", "amulette", "anneau_1", "anneau_2", "arme", "tenue", "cape", "ceinture", "bottes"]
+const CASES: Array[String] = ["coiffe", "amulette", "anneau_1", "anneau_2", "arme", "tenue", "cape", "ceinture", "bottes", "chapeau", "etendard", "lanterne"]
 const CASES_RUNES: Array[String] = ["rune_1", "rune_2", "rune_3", "rune_4", "rune_5", "rune_6"]
-const NOMS_PIECES := {"arme": "Arme", "cape": "Écharpe", "tenue": "Tenue", "coiffe": "Coiffe", "amulette": "Amulette", "anneau": "Anneau", "ceinture": "Ceinture", "bottes": "Bottes", "rune": "Objet runique"}
+const NOMS_PIECES := {"arme": "Arme", "cape": "Écharpe", "tenue": "Tenue", "coiffe": "Capuche", "amulette": "Amulette", "anneau": "Anneau", "ceinture": "Ceinture", "bottes": "Bottes", "chapeau": "Chapeau", "etendard": "Étendard", "lanterne": "Lanterne", "rune": "Objet runique"}
 ## Ce qu'améliore chaque sorte d'objet.
-const STATS := {"arme": "degats", "amulette": "degats", "anneau": "degats", "tenue": "pv", "coiffe": "pv", "ceinture": "pv", "cape": "vitesse", "bottes": "vitesse"}
+const STATS := {"arme": "degats", "amulette": "degats", "anneau": "degats", "tenue": "pv", "coiffe": "pv", "ceinture": "pv", "cape": "vitesse", "bottes": "vitesse", "chapeau": "pv", "etendard": "degats", "lanterne": "vitesse"}
 const NOMS_STATS := {"degats": "dégâts et soins", "pv": "points de vie", "vitesse": "vitesse", "vol": "des dégâts rendus en vie", "critique": "de chances de coup critique"}
-## Les objets runiques. Valeur au rang 0, puis ce qu'ajoute chaque rang (de 1 à 7, selon le dragon).
+## Les objets runiques, un par dragon. Valeur au rang 0, puis ce qu'ajoute chaque rang (de 1 à 7).
 const RUNES := {
-	"force": {"nom": "Rune de force", "stat": "degats", "base": 0.20, "rang": 0.05, "couleur": "ff5a3c"},
-	"vie": {"nom": "Rune de vie", "stat": "pv", "base": 0.20, "rang": 0.05, "couleur": "5fe07a"},
-	"vent": {"nom": "Rune du vent", "stat": "vitesse", "base": 0.08, "rang": 0.02, "couleur": "6fe0ff"},
-	"sang": {"nom": "Rune de sang", "stat": "vol", "base": 0.04, "rang": 0.01, "couleur": "e0306a"},
-	"action": {"nom": "Rune d'action", "stat": "pa", "base": 1.0, "rang": 0.15, "couleur": "ffd24a"},
-	"destin": {"nom": "Rune du destin", "stat": "critique", "base": 0.10, "rang": 0.03, "couleur": "c07aff"},
+	"force": {"nom": "Rune de feu", "stat": "degats", "base": 0.20, "rang": 0.05, "couleur": "ff6a2c"},
+	"vie": {"nom": "Rune de nature", "stat": "pv", "base": 0.20, "rang": 0.05, "couleur": "8fe03a"},
+	"vent": {"nom": "Rune de glace", "stat": "vitesse", "base": 0.08, "rang": 0.02, "couleur": "6fc4ff"},
+	"sang": {"nom": "Rune de lumière", "stat": "vol", "base": 0.04, "rang": 0.01, "couleur": "ffd24a"},
+	"action": {"nom": "Rune de foudre", "stat": "pa", "base": 1.0, "rang": 0.15, "couleur": "6a7cff"},
+	"destin": {"nom": "Rune d'ombre", "stat": "critique", "base": 0.10, "rang": 0.03, "couleur": "c060ff"},
 }
 const ROMAINS: Array[String] = ["", "I", "II", "III", "IV", "V", "VI", "VII"]
 ## Chance qu'un dragon déjà battu donne encore un objet runique. La première victoire en donne toujours un.
@@ -31,7 +31,8 @@ const RARETES: Array[String] = ["commun", "rare", "épique", "légendaire"]
 const COULEURS_RARETE: Array[Color] = [Color("cfc8d6"), Color("6ab8ff"), Color("c68aff"), Color("ffb84a")]
 ## Bonus d'un objet au niveau 1, selon sa rareté. L'arme augmente les dégâts et soins, la tenue les PV, la cape la vitesse.
 const BONUS := {"arme": [0.08, 0.13, 0.19, 0.27], "tenue": [0.08, 0.13, 0.19, 0.27], "cape": [0.04, 0.07, 0.10, 0.14],
-	"coiffe": [0.03, 0.05, 0.07, 0.10], "ceinture": [0.03, 0.05, 0.07, 0.10], "amulette": [0.03, 0.05, 0.07, 0.10], "anneau": [0.02, 0.03, 0.05, 0.07], "bottes": [0.02, 0.03, 0.05, 0.07]}
+	"coiffe": [0.03, 0.05, 0.07, 0.10], "ceinture": [0.03, 0.05, 0.07, 0.10], "amulette": [0.03, 0.05, 0.07, 0.10], "anneau": [0.02, 0.03, 0.05, 0.07], "bottes": [0.02, 0.03, 0.05, 0.07],
+	"chapeau": [0.02, 0.03, 0.05, 0.07], "etendard": [0.02, 0.03, 0.05, 0.07], "lanterne": [0.02, 0.03, 0.04, 0.05]}
 
 ## Le robot de test utilise un autre fichier, pour ne pas toucher à la vraie partie.
 var sauvegarde := "user://partie_2d.json"
@@ -153,9 +154,9 @@ func est_dragon(n: int) -> bool:
 	return n > DERNIERE_ETAPE
 
 
-## Le niveau des monstres d'une étape.
+## Le niveau des monstres d'une étape. Les dragons grandissent avec le joueur.
 func niveau_etape(n: int) -> int:
-	return zone_de(n).fin if est_dragon(n) else n
+	return maxi(zone_de(n).fin, etape_max) if est_dragon(n) else n
 
 
 func nom_etape(n: int) -> String:
@@ -165,7 +166,7 @@ func nom_etape(n: int) -> String:
 ## Peut-on jouer cette étape ? Un dragon attend que le boss de sa zone soit battu.
 func ouverte(n: int) -> bool:
 	if est_dragon(n):
-		return etape_max > zone_de(n).fin or termine
+		return zone_de(n).dragon != null and (etape_max > zone_de(n).fin or termine)
 	return n <= etape_max
 
 
@@ -213,23 +214,6 @@ func nom_objet(o: Dictionary, pour := "") -> String:
 
 func couleur_objet(o: Dictionary) -> Color:
 	return Color(RUNES[o.modele].couleur) if o.piece == "rune" else COULEURS_RARETE[int(o.rarete)]
-
-
-## L'icône d'un objet, et la teinte à lui donner. « pour » : la classe qui le porterait, pour dessiner la bonne arme.
-func icone(o: Dictionary, pour := "") -> Texture2D:
-	if o.piece == "rune":
-		return load("res://images/runes/%s.png" % o.modele)
-	return icone_piece(o.piece, pour)
-
-
-func icone_piece(piece: String, pour := "") -> Texture2D:
-	return load("res://images/objets/%s.png" % (piece if piece != "arme" else "arme_" + (pour if pour else "guerrier")))
-
-
-func teinte(o: Dictionary) -> Color:
-	if o.piece == "rune":
-		return Color.WHITE
-	return modele_objet(o).get(o.piece if o.piece in VISIBLES else "arme")
 
 
 ## Ce qu'apporte un objet à un héros de ce niveau : 0.12 = +12 %. Un objet trop vieux perd de sa valeur, pas une rune.
@@ -354,19 +338,14 @@ func tirer_objet(n: int, boss: bool) -> Dictionary:
 	return o
 
 
-## Un dragon vient de tomber : rend l'objet runique gagné, ou rien. Préfère une sorte que le joueur a le moins.
+## Un dragon vient de tomber : rend l'objet runique gagné, ou rien. Plus l'aventure avance, plus le rang monte.
 func tirer_rune(n: int) -> Dictionary:
 	var premiere := n not in dragons_battus
 	if premiere:
 		dragons_battus.append(n)
 	elif randf() > CHANCE_RUNE:
 		return {}
-	var compte := {}
-	for k: String in RUNES:
-		compte[k] = sac.filter(func(o: Dictionary) -> bool: return o.piece == "rune" and o.modele == k).size()
-	var moins: int = compte.values().min()
-	var sortes := RUNES.keys().filter(func(k: String) -> bool: return compte[k] <= moins + 1)
-	return ajouter_rune(sortes.pick_random(), n - DERNIERE_ETAPE)
+	return ajouter_rune(zone_de(n).rune, clampi(randi_range(1, 3) + etape_max / 25, 1, 7))
 
 
 func ajouter_rune(sorte: String, rang: int) -> Dictionary:

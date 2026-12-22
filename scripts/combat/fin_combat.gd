@@ -56,7 +56,7 @@ func _cadre(titre: String, p: Vector2, taille: Vector2, couleur: Color) -> VBoxC
 	f.position = p
 	f.size = taille
 	f.custom_minimum_size = taille
-	f.add_theme_stylebox_override("panel", Style.boite(Color(Style.NUIT, 0.8), Color(couleur, 0.5), 16))
+	f.add_theme_stylebox_override("panel", Style.cadre(22))
 	add_child(f)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 7)
@@ -176,13 +176,7 @@ func _montrer_butin() -> void:
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 8)
 		f.add_child(h)
-		var image := TextureRect.new()
-		image.texture = Partie.icone(o)
-		image.modulate = Partie.teinte(o)
-		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		image.custom_minimum_size = Vector2(46, 46)
-		image.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		h.add_child(image)
+		h.add_child(Icone.creer(o, "", 46))
 		var v := VBoxContainer.new()
 		v.add_theme_constant_override("separation", -2)
 		v.size_flags_horizontal = SIZE_EXPAND_FILL

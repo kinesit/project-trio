@@ -48,7 +48,7 @@ func _ready() -> void:
 	_solo = solo
 	add_child(solo)
 	var retour := Style.bouton("Retour au village")
-	retour.position = Vector2(554, 640)
+	retour.position = Vector2(530, 640)
 	retour.pressed.connect(Partie.aller.bind("accueil"))
 	add_child(retour)
 	_actualiser()

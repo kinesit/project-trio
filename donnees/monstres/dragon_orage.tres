@@ -33,7 +33,7 @@ si_blesse = true
 
 [resource]
 script = ExtResource("1")
-nom = "Dragon d'orage"
+nom = "Dragon de foudre"
 image = ExtResource("3")
 pv = 880
 vitesse = 12.0

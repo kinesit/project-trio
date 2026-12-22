@@ -14,5 +14,7 @@ extends Resource
 @export var boss: Monstre
 ## Le dragon de la zone : s'ouvre une fois le boss battu. Lui seul donne des objets runiques.
 @export var dragon: Monstre
+## La sorte de rune que donne ce dragon (voir Partie.RUNES).
+@export var rune := ""
 ## Ce que les monstres de la zone peuvent laisser tomber.
 @export var objets: Array[ModeleObjet] = []

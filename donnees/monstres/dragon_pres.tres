@@ -33,7 +33,7 @@ si_blesse = true
 
 [resource]
 script = ExtResource("1")
-nom = "Dragon des prés"
+nom = "Dragon de nature"
 image = ExtResource("3")
 pv = 590
 vitesse = 10.0

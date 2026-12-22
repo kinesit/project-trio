@@ -24,8 +24,8 @@ La partie s'enregistre toute seule sur ton PC après chaque combat.
 - 100 niveaux par classe : 3 sorts au départ, puis un nouveau tous les 10 niveaux.
 - Le Roi des Cartes tire une carte bonus au début de chacun de ses tours (As, Roi, Dame ou Valet), et la plupart de ses sorts dépendent de la chance.
 - La fin de chaque combat résume ce qui est gagné et perdu. Une défaite ne retire ni niveau ni objet.
-- Chaque victoire donne des objets. Un héros porte une arme, une tenue, une écharpe, une coiffe, une amulette, deux anneaux, une ceinture et des bottes. Quatre raretés ; l'arme, la tenue et l'écharpe changent son apparence.
-- Battre le boss d'une zone ouvre son dragon. Seuls les dragons donnent des objets runiques : un à la première victoire, puis de temps en temps. Six cases runiques par héros, une seule rune de chaque sorte.
+- Chaque victoire donne des objets. Un héros porte une arme, une tenue, une écharpe, une capuche, une amulette, deux anneaux, une ceinture, des bottes, un chapeau, un étendard et une lanterne. Quatre raretés ; l'arme, la tenue et l'écharpe changent son apparence.
+- Battre le boss d'une zone ouvre son dragon (toutes les zones sauf la mer). Les six dragons grandissent avec toi et gardent chacun une rune : lumière (vol de vie), nature (vie), ombre (critique), glace (vitesse), foudre (PA) et feu (dégâts). Une rune à la première victoire, puis de temps en temps. Six cases runiques par héros, une seule rune de chaque sorte.
 - Certains sorts posent un état (Brisé, Ensablé, Ralenti…) qu'un autre héros transforme en combo.
 
 ## Jouer à plusieurs

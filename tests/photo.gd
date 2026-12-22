@@ -19,7 +19,7 @@ func _go() -> void:
 				Partie.equiper(r, Partie.equipe[0])
 		for i in 40:
 			var o := Partie.tirer_objet(maxi(1, Partie.etape - i * 2), i % 3 == 0)
-			if i < 24:
+			if i < 30:
 				Partie.equiper(o, Partie.equipe[i % 3])
 	if a[0] == "combat" and a.size() <= 3:
 		Partie.equipe.assign(["roi_des_cartes", "mage", "guerrier"])

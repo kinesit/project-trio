@@ -22,4 +22,5 @@ fin = 28
 monstres = Array[ExtResource("2")]([ExtResource("m0"), ExtResource("m1")])
 boss = ExtResource("m2")
 dragon = ExtResource("dragon")
+rune = "vie"
 objets = Array[ExtResource("3")]([ExtResource("o0"), ExtResource("o1")])

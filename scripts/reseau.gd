@@ -17,8 +17,8 @@ const PORT := 24680
 const MAX_JOUEURS := 3
 ## À augmenter quand les règles changent : deux versions différentes ne peuvent pas jouer ensemble.
 ## Bonus les plus forts qu'un équipement complet peut donner.
-const STATS_MAX := {"degats": 1.3, "pv": 1.3, "vitesse": 0.6, "vol": 0.15, "critique": 0.4, "pa": 2}
-const VERSION := 3
+const STATS_MAX := {"degats": 1.4, "pv": 1.4, "vitesse": 0.7, "vol": 0.15, "critique": 0.4, "pa": 2}
+const VERSION := 4
 const LETTRES := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
 ## Vrai pendant une partie à plusieurs.

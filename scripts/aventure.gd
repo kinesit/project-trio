@@ -36,7 +36,6 @@ func _ready() -> void:
 		if i < Partie.equipe.size():
 			_placer_heros(i)
 	var retour := Style.bouton("Retour au village")
-	retour.add_theme_stylebox_override("normal", Style.boite(Color(Style.NUIT, 0.75), Color(Style.OR, 0.5), 12))
 	retour.position = Vector2(1086, 22)
 	retour.pressed.connect(func() -> void:
 		Partie.sauver()
@@ -45,7 +44,7 @@ func _ready() -> void:
 	var cadre := Panel.new()
 	cadre.position = PANNEAU.position
 	cadre.size = PANNEAU.size
-	cadre.add_theme_stylebox_override("panel", Style.boite(Color(Style.NUIT, 0.9), Color(Style.OR, 0.4)))
+	cadre.add_theme_stylebox_override("panel", Style.cadre())
 	add_child(cadre)
 	var haut := HBoxContainer.new()
 	haut.position = Vector2(14, 14)
@@ -141,6 +140,21 @@ func _texte(t: String, taille := 17, couleur := Style.PALE) -> Label:
 
 # ---------- Étapes ----------
 
+func _bouton_dragon(dragon: int) -> Button:
+	var bd := Style.bouton("Dragon", dragon == Partie.etape)
+	bd.custom_minimum_size = Vector2(78, 46)
+	bd.add_theme_font_size_override("font_size", 17)
+	bd.disabled = not Partie.ouverte(dragon)
+	if dragon != Partie.etape and not bd.disabled:
+		bd.add_theme_stylebox_override("normal", Style.boite(Color("7a1f2a"), Color("ff8a5a"), 8))
+	bd.tooltip_text = "Bats d'abord le boss de la zone." if bd.disabled else "Donne une %s." % Partie.RUNES[_zone.rune].nom.to_lower()
+	bd.pressed.connect(func() -> void:
+		Partie.etape = dragon
+		Sons.jouer("clic")
+		_ouvrir(0))
+	return bd
+
+
 func _etapes() -> void:
 	var zones := Partie.zones()
 	var i := zones.find(_zone)
@@ -178,19 +192,8 @@ func _etapes() -> void:
 			Sons.jouer("clic")
 			_ouvrir(0))
 		g.add_child(b)
-	var dragon := Partie.DERNIERE_ETAPE + 1 + i
-	var bd := Style.bouton("Dragon", dragon == Partie.etape)
-	bd.custom_minimum_size = Vector2(78, 46)
-	bd.add_theme_font_size_override("font_size", 17)
-	bd.disabled = not Partie.ouverte(dragon)
-	if dragon != Partie.etape and not bd.disabled:
-		bd.add_theme_stylebox_override("normal", Style.boite(Color("7a1f2a"), Color("ff8a5a"), 8))
-	bd.tooltip_text = "Bats d'abord le boss de la zone." if bd.disabled else "Le seul à donner des objets runiques."
-	bd.pressed.connect(func() -> void:
-		Partie.etape = dragon
-		Sons.jouer("clic")
-		_ouvrir(0))
-	g.add_child(bd)
+	if _zone.dragon:
+		g.add_child(_bouton_dragon(Partie.DERNIERE_ETAPE + 1 + i))
 	if Partie.zone_de(Partie.etape) != _zone:
 		if _zone.debut > Partie.etape_max:
 			_contenu.add_child(_texte("Bats le boss de la zone précédente pour entrer ici.", 18, Style.CLAIR))
@@ -210,7 +213,7 @@ func _etapes() -> void:
 		if m.nom not in noms:
 			noms.append(m.nom)
 	var faible := Partie.equipe.any(func(c: String) -> bool: return Partie.niveau_de(c) < Partie.niveau_etape(Partie.etape) - 2)
-	var info := _texte("%s. Niveau conseillé : %d%s" % [" et ".join(noms), Partie.niveau_etape(Partie.etape), ". Il peut donner un objet runique !" if Partie.est_dragon(Partie.etape) else ""], 17, Color("ff9a7a") if faible else Style.CLAIR)
+	var info := _texte("%s. Niveau conseillé : %d%s" % [" et ".join(noms), Partie.niveau_etape(Partie.etape), ". Il garde une %s !" % Partie.RUNES[_zone.rune].nom.to_lower() if Partie.est_dragon(Partie.etape) else ""], 17, Color("ff9a7a") if faible else Style.CLAIR)
 	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_contenu.add_child(info)
 	var go := Style.bouton("Combattre", true)

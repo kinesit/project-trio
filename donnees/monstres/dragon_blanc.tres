@@ -6,7 +6,7 @@
 
 [sub_resource type="Resource" id="a0"]
 script = ExtResource("2")
-nom = "Souffle blanc"
+nom = "Souffle de lumière"
 degats = 18
 rythme = PackedFloat32Array(1.2, 0.5)
 touche_tous = true
@@ -33,7 +33,7 @@ si_blesse = true
 
 [resource]
 script = ExtResource("1")
-nom = "Dragon de la cité"
+nom = "Dragon de lumière"
 image = ExtResource("3")
 pv = 560
 vitesse = 9.0

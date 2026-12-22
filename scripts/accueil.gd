@@ -51,7 +51,6 @@ func _ready() -> void:
 	add_child(titre)
 	_barre()
 	var quitter := Style.bouton("Quitter")
-	quitter.add_theme_stylebox_override("normal", Style.boite(Color(Style.NUIT, 0.75), Color(Style.OR, 0.5), 10))
 	quitter.position = Vector2(1168, 18)
 	quitter.pressed.connect(func() -> void:
 		Partie.sauver()
@@ -113,8 +112,6 @@ func _barre() -> void:
 	add_child(h)
 	for i in LIEUX.size():
 		var b := Style.bouton(LIEUX[i].bouton, i == 0)
-		if i:
-			b.add_theme_stylebox_override("normal", Style.boite(Color(Style.NUIT, 0.8), Color(Style.OR, 0.5), 12))
 		b.custom_minimum_size = Vector2(166, 50)
 		b.pressed.connect(_ouvrir.bind(i))
 		b.mouse_entered.connect(_survoler.bind(i))
