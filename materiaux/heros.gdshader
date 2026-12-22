@@ -13,6 +13,8 @@ uniform float eclat = 0.0; // éclair blanc quand il est touché
 uniform float gris = 0.0; // à terre
 uniform float phase = 0.0;
 varying vec4 teinte;
+// De quel côté de la ligne « coupe » on se trouve : 0 = corps, 1 = bras. Entre les deux, le filet est étiré.
+varying float cote;
 
 // --- Le pantin : l'image est posée sur un filet, que l'on plie autour des épaules et de la taille. ---
 // Tous les points sont en pixels de l'illustration (1000 de haut).
@@ -24,6 +26,9 @@ uniform vec4 bras_b;
 uniform vec4 arme_b;
 uniform float angle_a = 0.0;
 uniform float angle_b = 0.0;
+// Bras A levé près du visage : tout ce qui est à droite de la ligne x = coupe.x + coupe.y * y le suit,
+// rien de ce qui est à gauche. 0 = pas de ligne.
+uniform vec2 coupe = vec2(0.0);
 // Le buste se penche (positif = vers l'avant), les genoux fléchissent.
 uniform float buste = 0.0;
 uniform float flexion = 0.0;
@@ -40,18 +45,22 @@ vec2 tourner(vec2 p, vec2 c, float a) {
 	return c + vec2(v.x * cos(a) - v.y * sin(a), v.x * sin(a) + v.y * cos(a));
 }
 
-vec2 plier(vec2 p, vec4 bras, vec4 a, float angle) {
+vec2 plier(vec2 p, vec4 bras, vec4 a, float angle, vec2 ligne) {
 	// Rien ne bouge à l'épaule, tout bouge à partir du coude.
 	float long_bras = max(distance(bras.xy, bras.zw), 1.0);
 	float w = max(pres(p, bras, 42.0) * smoothstep(0.0, 0.55, distance(p, bras.xy) / long_bras), pres(p, a, 48.0));
+	if (ligne.x > 0.0) {
+		w = max(w, smoothstep(300.0, 245.0, p.y)) * step(ligne.x + ligne.y * p.y, p.x);
+	}
 	return tourner(p, bras.xy, angle * w);
 }
 
 void vertex() {
 	teinte = COLOR;
 	vec2 p = UV * taille;
-	p = plier(p, bras_a, arme_a, angle_a);
-	p = plier(p, bras_b, arme_b, angle_b);
+	cote = step(coupe.x + coupe.y * p.y, p.x);
+	p = plier(p, bras_a, arme_a, angle_a, coupe);
+	p = plier(p, bras_b, arme_b, angle_b, vec2(0.0));
 	// Au-dessus de la taille, le corps tourne autour du bassin ; plus on monte, plus il suit.
 	vec2 bassin = vec2(taille.x * 0.5, 560.0);
 	p = tourner(p, bassin, buste * smoothstep(620.0, 260.0, p.y));
@@ -84,6 +93,10 @@ void fragment() {
 	uv.x += cos(t * 1.7 + uv.y * 8.0) * 0.008 * vent;
 	uv.y += sin(t * 1.8) * 0.0035 * (1.0 - uv.y);
 	vec4 c = texture(TEXTURE, uv);
+	// Rien à voir entre le visage et le bras tendu : on efface la partie étirée.
+	if (coupe.x > 0.0 && abs(angle_a) > 0.15 && UV.y * taille.y < 236.0 && cote > 0.02 && cote < 0.98) {
+		c.a = 0.0;
+	}
 	vec3 m = smoothstep(0.05, 0.6, texture(masque, uv).rgb);
 	c.rgb = mix(c.rgb, teindre(c.rgb, tenue.rgb, 1.0), m.b * tenue.a);
 	c.rgb = mix(c.rgb, reteindre(c.rgb, cape.rgb), m.g * cape.a);

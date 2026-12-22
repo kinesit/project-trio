@@ -343,3 +343,75 @@ func sphere(p: Vector2, c: Color, taille := 1.0, duree := 0.85) -> void:
 	for i in 26:
 		var a := Vector2.from_angle(randf() * TAU) * randf_range(180, 330) * taille
 		projectile(p + a, p, c, 0.28, randf_range(0.4, duree), 0.0)
+
+
+## Une carte à jouer noire et or, de 100 pixels de haut. À placer et animer soi-même.
+func carte(c: Color) -> Node2D:
+	var n := Node2D.new()
+	var bord := PackedVector2Array([Vector2(-34, -44), Vector2(-28, -50), Vector2(28, -50), Vector2(34, -44), Vector2(34, 44), Vector2(28, 50), Vector2(-28, 50), Vector2(-34, 44)])
+	var fond := Polygon2D.new()
+	fond.polygon = bord
+	fond.color = Color("1c1218")
+	n.add_child(fond)
+	for k in [[1.0, 6.0], [0.8, 2.5]]:
+		var l := Line2D.new()
+		l.closed = true
+		for p in bord:
+			l.add_point(p * k[0])
+		l.width = k[1]
+		l.default_color = Color("f0c060")
+		n.add_child(l)
+	# Le chat du Roi, au milieu.
+	var chat := Polygon2D.new()
+	chat.polygon = [Vector2(-17, -20), Vector2(-7, -9), Vector2(7, -9), Vector2(17, -20), Vector2(17, 4), Vector2(0, 19), Vector2(-17, 4)]
+	chat.color = c
+	n.add_child(chat)
+	for x in [-7, 7]:
+		var oeil := Polygon2D.new()
+		oeil.polygon = [Vector2(x - 4, 0), Vector2(x, -3), Vector2(x + 4, 0), Vector2(x, 3)]
+		oeil.color = Color("1c1218")
+		n.add_child(oeil)
+	add_child(n)
+	return n
+
+
+## Une carte qui vole en tournoyant et laisse une traînée.
+func lancer_carte(de: Vector2, a: Vector2, c: Color, duree := 0.3, taille := 0.62) -> void:
+	var n := carte(c)
+	n.position = de
+	var courbe := randf_range(-90, 40)
+	var t := create_tween()
+	t.tween_method(func(k: float) -> void:
+		n.position = de.lerp(a, k) + Vector2(0, sin(k * PI) * courbe)
+		n.rotation = k * 13.0
+		n.scale = Vector2(cos(k * 9.0) * 0.35 + 0.65, 1) * taille
+		lueur(n.position, c, 22, 0.25, 0.3), 0.0, 1.0, duree)
+	t.tween_callback(n.queue_free)
+
+
+## Une carte tirée au-dessus d'un héros : elle se retourne, puis s'envole.
+func tirer_carte(p: Vector2, c: Color) -> void:
+	var n := carte(c)
+	n.position = p
+	n.scale = Vector2(0, 1.1)
+	lueur(p, c, 90, 0.7)
+	var t := create_tween()
+	t.tween_property(n, "scale:x", 1.1, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_interval(0.42)
+	t.tween_property(n, "position:y", p.y - 70, 0.22)
+	t.parallel().tween_property(n, "modulate:a", 0.0, 0.22)
+	t.tween_callback(n.queue_free)
+
+
+## Une carte géante qui tourne dans le ciel, puis s'abat.
+func carte_geante(p: Vector2, c: Color, chute := 0.8) -> void:
+	var n := carte(c)
+	n.position = p + Vector2(0, -430)
+	n.scale = Vector2.ZERO
+	var t := create_tween()
+	t.tween_method(func(k: float) -> void:
+		n.scale = Vector2(cos(k * TAU * 2.0), 1) * 3.0 * k, 0.0, 1.0, chute * 0.72)
+	t.tween_property(n, "position", p + Vector2(0, -120), chute * 0.28).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUART)
+	t.tween_interval(0.18)
+	t.tween_property(n, "modulate:a", 0.0, 0.3)
+	t.tween_callback(n.queue_free)

@@ -2,7 +2,7 @@ extends Node2D
 ## Jouer à plusieurs : créer une partie, donner son code, choisir son héros, lancer le combat.
 
 const PLACES: Array[Vector2] = [Vector2(240, 560), Vector2(640, 560), Vector2(1040, 560)]
-const CLASSES: Array[String] = ["guerrier", "mage", "chevalier_mage", "rodeuse"]
+const CLASSES: Array[String] = ["guerrier", "mage", "chevalier_mage", "roi_des_cartes", "rodeuse"]
 
 var _page := Control.new()
 var _message := ""
@@ -121,12 +121,12 @@ func _salon() -> void:
 	var moi: Dictionary = Reseau.joueurs[Reseau.moi()]
 	var bas := HBoxContainer.new()
 	bas.add_theme_constant_override("separation", 8)
-	_poser(bas, Vector2(46, 648))
+	_poser(bas, Vector2(24, 648))
 	for c in CLASSES:
 		if not Partie.classe(c).jouable():
 			continue
 		var b := Style.bouton(Partie.classe(c).nom)
-		b.add_theme_font_size_override("font_size", 18)
+		b.add_theme_font_size_override("font_size", 15)
 		b.disabled = ids.any(func(id: int) -> bool: return Reseau.joueurs[id].fiche.classe == c)
 		b.pressed.connect(Reseau.me_mettre_a_jour.bind(c, false))
 		bas.add_child(b)

@@ -31,6 +31,13 @@ var puissance := 1.0
 ## Moment de son prochain tour.
 var prochain := 0.0
 var protege := false
+## Multiplie ses dégâts et ses soins jusqu'à la fin de son tour (carte tirée).
+var elan_de_chance := 1.0
+## Pour le récapitulatif de fin.
+var pv_perdus := 0
+var pv_soignes := 0
+var chutes := 0
+var degats_faits := 0
 var boss := false
 var couleur := Color.WHITE
 var sorts: Array[Sort] = []

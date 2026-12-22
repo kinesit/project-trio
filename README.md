@@ -19,6 +19,8 @@ La partie s'enregistre toute seule sur ton PC après chaque combat.
 - Quand un monstre attaque, un cercle se referme sur le héros visé. **E** pour parer quand il est doré, **Espace** pour esquiver dès qu'il est vert. Tout parer déclenche une contre-attaque.
 - 100 étapes dans 7 zones. Chaque zone finit par un boss.
 - 100 niveaux par classe : 3 sorts au départ, puis un nouveau tous les 10 niveaux.
+- Le Roi des Cartes tire une carte bonus au début de chacun de ses tours (As, Roi, Dame ou Valet), et la plupart de ses sorts dépendent de la chance.
+- La fin de chaque combat résume ce qui est gagné et perdu. Une défaite ne retire ni niveau ni objet.
 - Chaque victoire donne un objet : arme, écharpe ou tenue. Quatre raretés ; les objets épiques et légendaires font briller le héros.
 - Certains sorts posent un état (Brisé, Ensablé, Ralenti…) qu'un autre héros transforme en combo.
 

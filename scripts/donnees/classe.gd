@@ -13,6 +13,8 @@ extends Resource
 ## Comment s'appellent ses armes : « Sabres » donne « Sabres de givre ».
 @export var arme := "Arme"
 @export var tenue := "Tenue"
+## Coché : tire une carte bonus au début de chacun de ses tours.
+@export var tire_une_carte := false
 ## Les sorts dans l'ordre où on les apprend : 3 au départ, puis un tous les 10 niveaux.
 @export var sorts: Array[Sort] = []
 

@@ -5,6 +5,7 @@ const CLASSES := [
 	{"id": "guerrier", "nom": "Guerrier", "texte": "Encaisse et frappe au sabre", "couleur": "c8202f", "x": 14.0, "h": 640.0},
 	{"id": "mage", "nom": "Mage", "texte": "Arcanes, feu et glace", "couleur": "6d2fc0", "x": 30.0, "h": 650.0},
 	{"id": "chevalier_mage", "nom": "Chevalier mage", "texte": "Cimeterre et magie du sable", "couleur": "c98a2e", "x": 6.0, "h": 650.0},
+	{"id": "roi_des_cartes", "nom": "Roi des Cartes", "texte": "Joue sa chance aux cartes", "couleur": "b8356f", "x": -16.0, "h": 640.0},
 	{"id": "rodeuse", "nom": "Rôdeuse", "texte": "Tire à l'arc, marque et soigne", "couleur": "2f8a5c", "x": 0.0, "h": 640.0},
 ]
 const PENTE := 70.0
@@ -51,7 +52,7 @@ func _ready() -> void:
 func _bande(i: int) -> void:
 	var c: Dictionary = CLASSES[i]
 	var ouverte := Partie.classe(c.id).jouable()
-	var l := 285.0
+	var l := 226.0
 	var x := 66.0 + i * (l + 6)
 	var couleur := Color(c.couleur)
 	var forme := PackedVector2Array([Vector2(x + PENTE / 2, HAUT), Vector2(x + l + PENTE / 2, HAUT), Vector2(x + l - PENTE / 2, BAS), Vector2(x - PENTE / 2, BAS)])
@@ -70,17 +71,17 @@ func _bande(i: int) -> void:
 	else:
 		_heros.append(null)
 		var q := Style.label("?", 190, Color(couleur, 0.55), true)
-		q.position = Vector2(x + 86, 190)
+		q.position = Vector2(x + 58, 190)
 		p.add_child(q)
 	# Bas de la bande assombri pour lire le nom.
 	var ombre := Polygon2D.new()
 	ombre.polygon = PackedVector2Array([Vector2(x - 60, BAS - 200), Vector2(x + l + 60, BAS - 200), Vector2(x + l + 60, BAS), Vector2(x - 60, BAS)])
 	ombre.vertex_colors = PackedColorArray([Color(Style.NUIT, 0), Color(Style.NUIT, 0), Color(Style.NUIT, 0.96), Color(Style.NUIT, 0.96)])
 	p.add_child(ombre)
-	var nom := Style.label(c.nom, 27, Style.CLAIR, true)
-	nom.position = Vector2(x + 4, BAS - 84)
+	var nom := Style.label(c.nom, 22, Style.CLAIR, true)
+	nom.position = Vector2(x + 4, BAS - 78)
 	add_child(nom)
-	var texte := Style.label("Bientôt" if not ouverte else c.texte if Partie.niveau_de(c.id) == 1 else "Niveau %d" % Partie.niveau_de(c.id), 18, couleur.lightened(0.6))
+	var texte := Style.label("Bientôt" if not ouverte else c.texte if Partie.niveau_de(c.id) == 1 else "Niveau %d" % Partie.niveau_de(c.id), 16, couleur.lightened(0.6))
 	texte.position = Vector2(x + 1, BAS - 42)
 	add_child(texte)
 	var bord := Line2D.new()
@@ -125,6 +126,9 @@ func _input(e: InputEvent) -> void:
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and s >= 0 and _heros[s]:
 			if s in choisis:
 				choisis.erase(s)
-			elif choisis.size() < 3:
+			else:
+				# Équipe pleine : le nouveau prend la dernière place.
+				if choisis.size() == 3:
+					choisis.pop_back()
 				choisis.append(s)
 			_actualiser()

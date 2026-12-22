@@ -1,11 +1,13 @@
 extends "res://tests/robot.gd"
-## Joue un combat à vitesse normale et enregistre des images : -- <étape> <dossier> <secondes entre deux images> <nombre>
+## Joue un combat à vitesse normale et enregistre des images : -- <étape> <dossier> <secondes entre deux images> <nombre> [classe,classe,classe]
 
 func _jouer() -> void:
 	var a := OS.get_cmdline_user_args()
 	Partie.sauvegarde = "user://film.json"
 	Partie.recommencer()
 	Partie.explications_vues = true
+	if a.size() > 4:
+		Partie.equipe.assign(a[4].split(","))
 	seed(5)
 	_de.seed = 5
 	var n := int(a[0])

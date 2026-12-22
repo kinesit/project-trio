@@ -1,5 +1,5 @@
 extends "res://tests/robot.gd"
-## Photographie l'écran de fin d'un combat : -- <étape> <image>. Puis le salon : -- salon <image>.
+## Photographie l'écran de fin d'un combat : -- <étape> <image> [classe,classe,classe] [defaite]. Puis le salon : -- salon <image>.
 
 func _jouer() -> void:
 	var a := OS.get_cmdline_user_args()
@@ -19,15 +19,20 @@ func _jouer() -> void:
 		get_tree().change_scene_to_file("res://scenes/salon.tscn")
 	else:
 		var n := int(a[0])
+		if a.size() > 2:
+			Partie.equipe.assign(a[2].split(","))
 		_equiper_pour(n)
+		if a.size() > 3:
+			for c in Partie.equipe:
+				Partie.progres[c].niveau = maxi(1, n - 34)
 		Partie.etape_max = n
-		adresse = 1.0
+		adresse = 1.0 if a.size() < 4 else 0.1
 		Combat.vitesse_jeu = 10.0
 		await _combattre(n)
 		Engine.time_scale = 1.0
 	if a[0] != "salon" and Partie.sac.size() > 9:
 		# Équipe le dernier objet trouvé.
-		Partie.equiper(Partie.sac[-1], "chevalier_mage")
+		Partie.equiper(Partie.sac[-1], Partie.equipe[0])
 	await get_tree().create_timer(2.0, true, false, true).timeout
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(a[1])

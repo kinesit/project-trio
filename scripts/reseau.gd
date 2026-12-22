@@ -16,7 +16,7 @@ signal code_pret
 const PORT := 24680
 const MAX_JOUEURS := 3
 ## À augmenter quand les règles changent : deux versions différentes ne peuvent pas jouer ensemble.
-const VERSION := 1
+const VERSION := 2
 const LETTRES := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
 ## Vrai pendant une partie à plusieurs.

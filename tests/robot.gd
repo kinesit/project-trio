@@ -1,6 +1,6 @@
 extends Node
 ## Joue des combats tout seul, sans écran, pour vérifier que rien ne bloque et que la difficulté monte bien.
-## godot --headless res://tests/robot.tscn -- <niveau d'adresse de 0 à 1> <étape>[,<étape>…] [répétitions]
+## godot --headless res://tests/robot.tscn -- <niveau d'adresse de 0 à 1> <étape>[,<étape>…] [répétitions] [classe,classe,classe]
 ## godot --headless res://tests/robot.tscn -- <adresse> aventure   enchaîne les 100 étapes depuis le niveau 1.
 
 var adresse := 0.6
@@ -14,12 +14,14 @@ func _ready() -> void:
 
 
 func _jouer() -> void:
+	var a := OS.get_cmdline_user_args()
 	Partie.sauvegarde = "user://robot.json"
 	Partie.recommencer()
 	Partie.explications_vues = true
+	if a.size() > 3:
+		Partie.equipe.assign(a[3].split(","))
 	get_tree().current_scene = null
 	Combat.vitesse_jeu = 14.0
-	var a := OS.get_cmdline_user_args()
 	adresse = float(a[0]) if a else 0.6
 	if a.size() > 1 and a[1] == "aventure":
 		await _aventure()

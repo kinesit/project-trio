@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Sort" format=3]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Carré d'as"
+description = "Quatre cartes de suite sur la même cible."
+nature = 1
+pa = 5
+cible = 0
+degats = 62
+soin = 0
+vol_de_vie = 0.0
+chance_min = 0.85
+chance_max = 1.35
+etat_au_hasard = false
+animation = 24
+couleur = Color(1, 0.9412, 0.6902, 1)

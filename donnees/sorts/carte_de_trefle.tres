@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Sort" format=3]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Carte de trèfle"
+description = "Soigne un allié, plus ou moins selon la chance."
+nature = 1
+pa = 3
+cible = 2
+degats = 0
+soin = 34
+vol_de_vie = 0.0
+chance_min = 0.7
+chance_max = 1.6
+etat_au_hasard = false
+animation = 14
+couleur = Color(0.5412, 0.8784, 0.5412, 1)

@@ -17,7 +17,7 @@ const POTIONS := 3
 const PLUMES := 1
 
 const PLACES_HEROS: Array[Vector2] = [Vector2(470, 520), Vector2(300, 548), Vector2(140, 500)]
-const HAUTEURS := {"guerrier": 318.0, "mage": 340.0, "chevalier_mage": 372.0, "rodeuse": 330.0}
+const HAUTEURS := {"guerrier": 318.0, "mage": 340.0, "chevalier_mage": 372.0, "roi_des_cartes": 362.0, "rodeuse": 330.0}
 const PLACES_MONSTRES := {
 	1: [Vector2(960, 535)],
 	2: [Vector2(840, 545), Vector2(1080, 500)],
@@ -245,6 +245,8 @@ func _tour_heros(u: Combattant) -> void:
 	u.pa = PA_PAR_TOUR + u.pa_bonus
 	u.pa_bonus = 0
 	await _aller(u, u.place + Vector2(34, 0), 0.2)
+	if Partie.classe(u.classe).tire_une_carte:
+		await _tirer_carte(u)
 	while u.vivant() and vivants(false) and actions(u).any(func(s: Sort) -> bool: return utilisable(u, s)):
 		_numero += 1
 		if a_moi(u):
@@ -258,8 +260,47 @@ func _tour_heros(u: Combattant) -> void:
 		await _executer(u, actions(u)[int(choix[0])], unites[int(choix[1])] if int(choix[1]) >= 0 else null)
 		await attendre(0.1)
 	u.pa = 0
+	u.elan_de_chance = 1.0
 	if u.vivant():
 		await _aller(u, u.place, 0.2)
+
+
+## Le Roi des Cartes tire un bonus au début de son tour.
+func _tirer_carte(u: Combattant) -> void:
+	var cartes := [["As : 2 PA de plus", "ffe08a"], ["Roi : dégâts et soins +40 %", "ff9a4a"], ["Dame : il se soigne", "ff7a9a"], ["Valet : il est protégé", "8ac8ff"]]
+	var i := alea.randi() % cartes.size()
+	var c := Color(cartes[i][1])
+	interface.annoncer(cartes[i][0], "or")
+	Sons.jouer("magie")
+	u.poser(0, Vector2(0, -8), 0.15, Vector2.ONE, Combattant.INCANTE)
+	effets.tirer_carte(u.sommet() + Vector2(150, 90), c)
+	await attendre(0.55)
+	match i:
+		0:
+			u.pa += 2
+		1:
+			u.elan_de_chance = 1.4
+			effets.aura(u.position, c, 24)
+		2:
+			soigner(u, roundi(u.pv_max * 0.15))
+		3:
+			u.protege = true
+			effets.onde(u.milieu(), c, 1.5)
+	u.poser(0)
+	interface.actualiser()
+	await attendre(0.2)
+
+
+## Le coup de chance d'un sort, tiré une fois par cible. Prévient le joueur quand il sort de l'ordinaire.
+func _chance(s: Sort, t: Combattant) -> float:
+	if s.chance_min == s.chance_max:
+		return s.chance_min
+	var k := alea.randf()
+	if k > 0.85:
+		interface.texte(t, "Gros lot !", "or")
+	elif k < 0.12:
+		interface.texte(t, "Pas de chance", "")
+	return lerpf(s.chance_min, s.chance_max, k)
 
 
 func actions(u: Combattant) -> Array[Sort]:
@@ -352,7 +393,7 @@ func _executer(u: Combattant, s: Sort, t: Combattant) -> void:
 			else:
 				for h in soignes:
 					# Un objet soigne selon le niveau de celui qui le reçoit.
-					soigner(h, roundi(s.soin * (Partie.force(h.niveau) if s.objet else u.puissance)))
+					soigner(h, roundi(s.soin * (Partie.force(h.niveau) if s.objet else u.puissance * u.elan_de_chance) * _chance(s, h)))
 			await attendre(0.3)
 		_:
 			inflige = await _attaquer(u, s, t)
@@ -572,6 +613,46 @@ func _attaquer(u: Combattant, s: Sort, t: Combattant) -> int:
 					effets.fleche(sol + Vector2(-150, -620), sol, c)
 				await attendre(0.07)
 			await attendre(0.12)
+		Sort.Animation_.CARTES:
+			# Une carte de plus par PA au-delà du premier ; sur un groupe, une par ennemi.
+			await _incanter(u, c)
+			var de := u.position + Vector2(110, -u.hauteur * 0.8)
+			if t == null:
+				for v in victimes:
+					for k in 2:
+						effets.lancer_carte(de, v.milieu() + Vector2(0, (k - 0.5) * 70), c)
+				Sons.jouer("esquive")
+				await attendre(0.32)
+				for v in victimes:
+					effets.explosion(v.milieu(), c, 0.9)
+			else:
+				var nombre := maxi(1, s.pa - 1)
+				var gagne_ := 0
+				for k in nombre:
+					if k:
+						u.poser(-0.02, Vector2(0, -8), 0.1, Vector2.ONE, Combattant.INCANTE)
+						await attendre(0.12)
+						u.poser(0.04, Vector2(26, 0), 0.07, Vector2.ONE, Combattant.LANCE)
+					Sons.jouer("esquive")
+					effets.lancer_carte(de, t.milieu(), c, 0.24)
+					await attendre(0.25)
+					effets.explosion(t.milieu(), c, 0.7 + 0.2 * k)
+					gagne_ += await _toucher(u, s, victimes, 1.0 / nombre, k == nombre - 1)
+					if not t.vivant():
+						break
+				return gagne_
+		Sort.Animation_.CARTE_GEANTE:
+			await _incanter(u, c, 0.45)
+			cadrer(centre.x - 60, 1.05)
+			effets.cercle(centre, c, 2.2, 1.3)
+			effets.carte_geante(centre, c)
+			await attendre(0.79)
+			_secousse = 22
+			for v in victimes:
+				effets.explosion(v.milieu(), c, 1.7)
+				effets.colonne(v.position, c, 1.2)
+			interface.flash()
+			Sons.jouer("tonnerre")
 		Sort.Animation_.MARQUER:
 			u.poser(0.03, Vector2(16, 0), 0.18, Vector2.ONE, Combattant.LANCE)
 			await attendre(0.2)
@@ -590,7 +671,7 @@ func _toucher(u: Combattant, s: Sort, victimes: Array[Combattant], part := 1.0, 
 		if not t.vivant():
 			continue
 		if s.degats:
-			total += blesser(u, t, s.degats * part, s.couleur, s.degats * part > 24)
+			total += blesser(u, t, s.degats * part * u.elan_de_chance * _chance(s, t), s.couleur, s.degats * part > 24)
 		if not t.vivant() or not dernier:
 			continue
 		# Combos : un état posé par un héros, exploité par un autre.
@@ -605,10 +686,13 @@ func _toucher(u: Combattant, s: Sort, victimes: Array[Combattant], part := 1.0, 
 				combos.append([Sort.Etat.ENSABLE, t])
 			if u.classe == "chevalier_mage" and t.etats.has(Sort.Etat.RALENTI) and s.etat != Sort.Etat.RALENTI:
 				combos.append([Sort.Etat.RALENTI, t])
-		if s.etat != Sort.Etat.AUCUN and not t.etats.has(s.etat):
-			t.etats[s.etat] = 3
-			interface.texte(t, CombatInterface.NOMS_ETATS[s.etat], "or")
-			if s.etat == Sort.Etat.RALENTI:
+		var etat := s.etat
+		if s.etat_au_hasard:
+			etat = [Sort.Etat.BRISE, Sort.Etat.EN_FEU, Sort.Etat.RALENTI, Sort.Etat.ENSABLE][alea.randi() % 4]
+		if etat != Sort.Etat.AUCUN and not t.etats.has(etat):
+			t.etats[etat] = 3
+			interface.texte(t, CombatInterface.NOMS_ETATS[etat], "or")
+			if etat == Sort.Etat.RALENTI:
 				t.prochain += (25.0 if t.boss else 50.0) / t.vitesse
 	interface.actualiser()
 	for c in combos.slice(0, 2):
@@ -677,7 +761,11 @@ func blesser(par: Combattant, t: Combattant, degats: float, couleur := Color("ff
 	if t.protege:
 		v *= 0.5
 	var pv := maxi(1, roundi(v))
+	t.pv_perdus += mini(pv, t.pv)
+	if par:
+		par.degats_faits += mini(pv, t.pv)
 	t.pv = maxi(0, t.pv - pv)
+	t.chutes += int(t.pv == 0)
 	interface.texte(t, str(pv), "rouge" if t.heros else ("or" if fort else ""))
 	effets.lueur(t.milieu(), Color(couleur, 0.8), 80 if fort else 50, 0.22)
 	effets.etincelles(t.milieu(), couleur, 22 if fort else 12, 420.0 if fort else 300.0)
@@ -699,6 +787,7 @@ func blesser(par: Combattant, t: Combattant, degats: float, couleur := Color("ff
 func soigner(t: Combattant, pv: int) -> void:
 	pv = mini(pv, t.pv_max - t.pv)
 	t.pv += pv
+	t.pv_soignes += pv
 	interface.texte(t, "+%d" % pv, "vert")
 	effets.aura(t.position, Color("9dff9a"), 14)
 	Sons.jouer("soin")

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Sort" format=3]
+
+[ext_resource type="Script" path="res://scripts/donnees/sort.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Brelan"
+description = "Trois cartes qui explosent sur la même cible."
+nature = 1
+pa = 4
+cible = 0
+degats = 44
+soin = 0
+vol_de_vie = 0.0
+chance_min = 0.85
+chance_max = 1.35
+etat_au_hasard = false
+animation = 24
+couleur = Color(1, 0.6275, 0.2275, 1)

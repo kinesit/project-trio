@@ -24,6 +24,7 @@ var etape_max := 1
 ## L'étape choisie.
 var etape := 1
 var explications_vues := false
+var dernier_jete := {}
 var _prochain_id := 1
 var _zones: Array[Zone] = []
 var _classes := {}
@@ -36,7 +37,7 @@ func _ready() -> void:
 	for f in ResourceLoader.list_directory("res://donnees/zones"):
 		_zones.append(load("res://donnees/zones/" + f))
 	_zones.sort_custom(func(a: Zone, b: Zone) -> bool: return a.debut < b.debut)
-	for id in ["guerrier", "mage", "chevalier_mage", "rodeuse"]:
+	for id in ["guerrier", "mage", "chevalier_mage", "roi_des_cartes", "rodeuse"]:
 		_classes[id] = load("res://donnees/classes/%s.tres" % id)
 	var couche := CanvasLayer.new()
 	couche.layer = 50
@@ -184,7 +185,7 @@ func equiper(o: Dictionary, id: String) -> void:
 	sauver()
 
 
-## Tire un objet au sort pour une étape gagnée.
+## Tire un objet au sort pour une étape gagnée. Si le sac déborde, l'objet jeté est noté dans « dernier_jete ».
 func tirer_objet(n: int, boss: bool) -> Dictionary:
 	var z := zone_de(n)
 	var poids := [0.0, 0.55, 0.33, 0.12] if boss else [0.56, 0.30, 0.11, 0.03]
@@ -193,6 +194,7 @@ func tirer_objet(n: int, boss: bool) -> Dictionary:
 	while rarete < 3 and r >= poids[rarete]:
 		r -= poids[rarete]
 		rarete += 1
+	dernier_jete = {}
 	var o := {"id": _prochain_id, "modele": z.objets.pick_random().resource_path.get_file().get_basename(),
 		"piece": PIECES.pick_random(), "rarete": rarete, "niveau": n, "porteur": ""}
 	_prochain_id += 1
@@ -202,6 +204,7 @@ func tirer_objet(n: int, boss: bool) -> Dictionary:
 		var libres := sac.filter(func(x: Dictionary) -> bool: return x.porteur == "" and x != o)
 		libres.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return bonus(a, NIVEAU_MAX) < bonus(b, NIVEAU_MAX))
 		if libres:
+			dernier_jete = libres[0]
 			sac.erase(libres[0])
 	return o
 
