@@ -269,7 +269,7 @@ func _input(e: InputEvent) -> void:
 		return
 	_survol = null
 	for u in combat.cibles(_vise):
-		var p: Vector2 = u.get_parent().get_global_transform().affine_inverse() * _racine.get_global_mouse_position()
+		var p: Vector2 = u.get_parent().get_global_transform().affine_inverse() * (_racine.make_input_local(e) as InputEventMouse).position
 		if absf(p.x - u.position.x) < u.hauteur * 0.45 and p.y < u.position.y + 12 and p.y > u.sommet().y - 40:
 			if _survol == null or absf(p.x - u.position.x) < absf(p.x - _survol.position.x):
 				_survol = u

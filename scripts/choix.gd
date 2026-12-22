@@ -117,7 +117,7 @@ func _input(e: InputEvent) -> void:
 	if e is InputEventMouse:
 		var s := -1
 		for i in _bandes.size():
-			if Geometry2D.is_point_in_polygon(get_global_mouse_position(), _bandes[i].polygon):
+			if Geometry2D.is_point_in_polygon((make_input_local(e) as InputEventMouse).position, _bandes[i].polygon):
 				s = i
 		if s != _survol:
 			_survol = s

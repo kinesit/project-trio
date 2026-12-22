@@ -3,6 +3,18 @@ extends Node2D
 ## Un héros ou un monstre pendant le combat : ses points de vie, ses états, et son image à l'écran.
 ## Le point (0, 0) est au sol, entre ses pieds.
 
+## Attitudes des héros, à donner à poser(). Voir Heros2D.pose. Vers l'intérieur, un bras ne dépasse pas -0.3.
+const ELAN := {"angle_a": 1.55, "angle_b": -0.25, "buste": -0.13, "flexion": 22.0}
+const ELAN_HAUT := {"angle_a": 1.95, "angle_b": -0.7, "buste": -0.2, "flexion": 6.0}
+const FRAPPE := {"angle_a": -0.28, "angle_b": -0.55, "buste": 0.24, "flexion": 46.0}
+const REVERS := {"angle_a": 0.95, "angle_b": 0.12, "buste": 0.15, "flexion": 34.0}
+const INCANTE := {"angle_a": 0.85, "angle_b": -0.75, "buste": -0.12, "flexion": -8.0}
+const LANCE := {"angle_a": -0.2, "angle_b": 0.3, "buste": 0.2, "flexion": 26.0}
+const COURSE := {"angle_a": 0.7, "angle_b": -0.3, "buste": 0.2, "flexion": 24.0}
+const TOUCHE := {"angle_a": 0.45, "angle_b": -0.5, "buste": -0.2, "flexion": 18.0}
+const GARDE := {"angle_a": 0.95, "angle_b": -0.6, "buste": -0.05, "flexion": 34.0}
+const VICTOIRE := {"angle_a": 1.75, "angle_b": -0.3, "buste": -0.06, "flexion": 0.0}
+
 var nom := ""
 var heros := false
 var classe := ""
@@ -78,7 +90,9 @@ func _process(d: float) -> void:
 
 
 ## Penche et décale l'image. Sert à toutes les attitudes : élan, coup, recul.
-func poser(angle: float, decalage := Vector2.ZERO, duree := 0.12, echelle := Vector2.ONE) -> void:
+func poser(angle: float, decalage := Vector2.ZERO, duree := 0.12, echelle := Vector2.ONE, attitude := {}) -> void:
+	if image is Heros2D:
+		(image as Heros2D).prendre_pose(attitude, duree)
 	var t := create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	t.tween_property(image, "rotation", angle * sens(), duree)
 	t.tween_property(image, "position", decalage * Vector2(sens(), 1), duree)

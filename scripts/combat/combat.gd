@@ -231,7 +231,10 @@ func _derouler() -> void:
 		await attendre(0.22)
 		if not vivants(true) or not vivants(false):
 			gagne = not vivants(true).is_empty()
-			await attendre(0.5)
+			if gagne:
+				for h in vivants(true):
+					h.poser(0, Vector2(0, -10), 0.35, Vector2.ONE, Combattant.VICTOIRE)
+			await attendre(1.1)
 			fini = true
 			interface.montrer_fin(gagne)
 			return
@@ -271,6 +274,9 @@ func stock(s: Sort) -> int:
 
 func utilisable(u: Combattant, s: Sort) -> bool:
 	if u.pa < s.pa or (s.objet and stock(s) <= 0):
+		return false
+	# Rien à soigner : le tour finit tout seul au lieu de proposer une potion inutile.
+	if s.soin and not s.degats and vivants(true).all(func(h: Combattant) -> bool: return h.pv == h.pv_max):
 		return false
 	if s.animation == Sort.Animation_.PROTECTION:
 		return _allies_vises(u, s, null).any(func(h: Combattant) -> bool: return not h.protege)
@@ -326,13 +332,15 @@ func _executer(u: Combattant, s: Sort, t: Combattant) -> void:
 			Sons.jouer("parade")
 			for h in _allies_vises(u, s, t):
 				h.protege = true
+				h.poser(0, Vector2.ZERO, 0.15, Vector2.ONE, Combattant.GARDE)
+				create_tween().tween_callback(h.poser.bind(0.0)).set_delay(0.6)
 				effets.cercle(h.position, s.couleur)
 				effets.onde(h.milieu(), s.couleur, 1.5)
 				effets.aura(h.position, s.couleur)
 			interface.actualiser()
 			await attendre(0.5)
 		Sort.Animation_.SOIN, Sort.Animation_.OBJET:
-			u.poser(-0.05, Vector2(0, -14), 0.2)
+			u.poser(0, Vector2(0, -18), 0.2, Vector2.ONE, Combattant.INCANTE)
 			await attendre(0.2)
 			var soignes := _allies_vises(u, s, t)
 			for h in soignes:
@@ -368,9 +376,11 @@ func _incanter(u: Combattant, c: Color, duree := 0.32) -> void:
 	Sons.jouer("magie")
 	effets.cercle(u.position, c, 1.15, duree + 0.5)
 	effets.aura(u.position, c, 14)
-	u.poser(-0.09, Vector2(-14, -8), duree)
-	await attendre(duree)
-	u.poser(0.08, Vector2(22, 0), 0.09)
+	u.poser(-0.03, Vector2(-14, -16), duree * 0.8, Vector2.ONE, Combattant.INCANTE)
+	cadrer(u.place.x + 150, 1.24)
+	await attendre(duree + 0.12)
+	u.poser(0.04, Vector2(26, 0), 0.09, Vector2.ONE, Combattant.LANCE)
+	cadrer(760, 1.08)
 
 
 ## Joue l'animation d'un sort offensif et renvoie les dégâts infligés.
@@ -385,32 +395,32 @@ func _attaquer(u: Combattant, s: Sort, t: Combattant) -> int:
 		centre += v.position / victimes.size()
 	match s.animation:
 		Sort.Animation_.COUP:
-			u.poser(-0.2, Vector2(-26, 0), 0.14)
-			await attendre(0.14)
-			u.poser(0.2, Vector2(46, 0), 0.07)
+			u.poser(-0.06, Vector2(-30, 0), 0.24, Vector2.ONE, Combattant.ELAN)
+			await attendre(0.27)
+			u.poser(0.07, Vector2(56, 0), 0.08, Vector2.ONE, Combattant.FRAPPE)
 			await attendre(0.05)
 			effets.entaille(t.milieu(), c, -0.5, 1.1)
 		Sort.Animation_.COUP_LOURD:
-			u.poser(-0.28, Vector2(-34, -40), 0.28)
-			await attendre(0.34)
-			u.poser(0.26, Vector2(50, 0), 0.08)
+			u.poser(-0.08, Vector2(-40, -70), 0.34, Vector2.ONE, Combattant.ELAN_HAUT)
+			await attendre(0.44)
+			u.poser(0.1, Vector2(60, 0), 0.08, Vector2.ONE, Combattant.FRAPPE)
 			await attendre(0.06)
 			effets.entaille(t.milieu(), c, 0.6, 1.6)
 			effets.onde(t.position, c, 1.7, true)
 			effets.explosion(t.milieu(), c)
 		Sort.Animation_.DEUX_COUPS:
-			u.poser(-0.2, Vector2(-26, 0), 0.14)
-			await attendre(0.14)
-			u.poser(0.18, Vector2(46, 0), 0.07)
+			u.poser(-0.06, Vector2(-30, 0), 0.24, Vector2.ONE, Combattant.ELAN)
+			await attendre(0.26)
+			u.poser(0.07, Vector2(50, 0), 0.08, Vector2.ONE, Combattant.FRAPPE)
 			await attendre(0.04)
 			effets.entaille(t.milieu(), c, -0.75, 1.4)
 			var premier := await _toucher(u, s, victimes, 0.5, false)
 			if not t.vivant():
 				return premier
 			await attendre(0.1)
-			u.poser(-0.14, Vector2(-10, -20), 0.12)
-			await attendre(0.12)
-			u.poser(0.22, Vector2(56, 0), 0.07)
+			u.poser(0.02, Vector2(20, -16), 0.14, Vector2.ONE, Combattant.ELAN_HAUT)
+			await attendre(0.17)
+			u.poser(0.08, Vector2(64, 0), 0.08, Vector2.ONE, Combattant.FRAPPE)
 			await attendre(0.04)
 			effets.entaille(t.milieu(), c, 0.75, 1.5)
 			effets.explosion(t.milieu(), c, 0.9)
@@ -419,6 +429,7 @@ func _attaquer(u: Combattant, s: Sort, t: Combattant) -> int:
 			cadrer(800, 1.08)
 			await _aller(u, Vector2(centre.x - 120, 540), 0.26)
 			Sons.jouer("esquive")
+			u.poser(0, Vector2.ZERO, 0.08, Vector2.ONE, Combattant.REVERS)
 			var tour := create_tween()
 			for i in 3:
 				tour.tween_property(u.image, "scale:x", -1.0, 0.07)
@@ -434,7 +445,9 @@ func _attaquer(u: Combattant, s: Sort, t: Combattant) -> int:
 			await attendre(0.3)
 			u.position = _devant(t)
 			u.visible = true
-			u.poser(0.2, Vector2(50, 0), 0.05)
+			u.poser(-0.05, Vector2.ZERO, 0.01, Vector2.ONE, Combattant.ELAN_HAUT)
+			await attendre(0.1)
+			u.poser(0.08, Vector2(50, 0), 0.08, Vector2.ONE, Combattant.FRAPPE)
 			for a in [-0.2, 0.7, -0.9]:
 				effets.entaille(t.milieu(), c, a, 1.7)
 				await attendre(0.05)
@@ -498,13 +511,14 @@ func _attaquer(u: Combattant, s: Sort, t: Combattant) -> int:
 			effets.colonne(u.position, c, 1.2, 0.9)
 			effets.aura(u.position, c, 40)
 			effets.cercle(u.position, c, 1.7, 1.3)
-			u.poser(-0.1, Vector2(-10, -26), 0.4)
+			u.poser(-0.03, Vector2(-10, -40), 0.4, Vector2.ONE, Combattant.ELAN_HAUT)
+			cadrer(u.place.x + 150, 1.26)
 			await attendre(0.5)
 			cadrer(centre.x - 60, 1.05)
 			effets.cercle(centre, c, 2.4, 1.3)
 			effets.lame_geante(centre, c)
 			await attendre(0.73)
-			u.poser(0.12, Vector2(30, 0), 0.08)
+			u.poser(0.06, Vector2(40, 0), 0.08, Vector2.ONE, Combattant.FRAPPE)
 			_secousse = 24
 			for v in victimes:
 				effets.explosion(v.milieu(), c, 1.8)
@@ -559,7 +573,7 @@ func _attaquer(u: Combattant, s: Sort, t: Combattant) -> int:
 				await attendre(0.07)
 			await attendre(0.12)
 		Sort.Animation_.MARQUER:
-			u.poser(0.05, Vector2(16, 0), 0.18)
+			u.poser(0.03, Vector2(16, 0), 0.18, Vector2.ONE, Combattant.LANCE)
 			await attendre(0.2)
 			effets.onde(t.milieu(), c, 1.5)
 			effets.cercle(t.position, c)
@@ -672,8 +686,8 @@ func blesser(par: Combattant, t: Combattant, degats: float, couleur := Color("ff
 	ralentir(0.11 if fort else 0.05)
 	if t.vivant():
 		t.eclair()
-		t.poser(-0.09, Vector2(-24, 0), 0.06)
-		create_tween().tween_callback(t.poser.bind(0.0)).set_delay(0.12)
+		t.poser(-0.06, Vector2(-26, 0), 0.06, Vector2.ONE, Combattant.TOUCHE)
+		create_tween().tween_callback(t.poser.bind(0.0)).set_delay(0.16)
 	else:
 		t.etats.clear()
 		t.protege = false
@@ -783,8 +797,10 @@ func _tour_monstre(u: Combattant) -> void:
 		for h in riposte:
 			if not u.vivant():
 				break
-			h.poser(0.2, Vector2(50, 0), 0.09)
-			await attendre(0.1)
+			h.poser(-0.05, Vector2(-10, 0), 0.12, Vector2.ONE, Combattant.ELAN)
+			await attendre(0.14)
+			h.poser(0.07, Vector2(60, 0), 0.08, Vector2.ONE, Combattant.FRAPPE)
+			await attendre(0.08)
 			effets.entaille(u.milieu(), h.couleur, -0.6, 1.4)
 			blesser(h, u, 14 if a.touche_tous else 26, h.couleur, true)
 			await attendre(0.12)
@@ -837,7 +853,7 @@ func _resoudre(t: Combattant, geste: String) -> bool:
 		stats.parades += 1
 		t.pa_bonus = mini(2, t.pa_bonus + 1)
 		var p := t.milieu() + Vector2(75, -10)
-		t.poser(0.03, Vector2(14, 0), 0.05)
+		t.poser(0.02, Vector2(14, 0), 0.05, Vector2.ONE, Combattant.GARDE)
 		if geste == "parfaite":
 			stats.parfaites += 1
 			Sons.jouer("parfaite")
@@ -873,7 +889,7 @@ func attendre(s: float) -> void:
 
 
 func _aller(u: Combattant, but: Vector2, duree: float) -> void:
-	u.poser(0.1 * signf(but.x - u.position.x) * u.sens(), Vector2.ZERO, 0.08)
+	u.poser((0.04 if u.heros else 0.1) * signf(but.x - u.position.x) * u.sens(), Vector2.ZERO, 0.1, Vector2.ONE, Combattant.COURSE if u.heros and but.x > u.position.x else {})
 	var a := create_tween()
 	a.tween_property(u, "position", but, duree).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 	await a.finished

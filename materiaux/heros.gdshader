@@ -14,8 +14,50 @@ uniform float gris = 0.0; // à terre
 uniform float phase = 0.0;
 varying vec4 teinte;
 
+// --- Le pantin : l'image est posée sur un filet, que l'on plie autour des épaules et de la taille. ---
+// Tous les points sont en pixels de l'illustration (1000 de haut).
+uniform vec2 taille = vec2(800.0, 1000.0);
+// Pour chaque bras : épaule (xy) et main (zw), puis les deux bouts de l'arme.
+uniform vec4 bras_a;
+uniform vec4 arme_a;
+uniform vec4 bras_b;
+uniform vec4 arme_b;
+uniform float angle_a = 0.0;
+uniform float angle_b = 0.0;
+// Le buste se penche (positif = vers l'avant), les genoux fléchissent.
+uniform float buste = 0.0;
+uniform float flexion = 0.0;
+
+float pres(vec2 p, vec4 s, float rayon) {
+	vec2 d = s.zw - s.xy;
+	float l = max(dot(d, d), 1.0);
+	float k = clamp(dot(p - s.xy, d) / l, 0.0, 1.0);
+	return 1.0 - smoothstep(rayon, rayon + 75.0, distance(p, s.xy + d * k));
+}
+
+vec2 tourner(vec2 p, vec2 c, float a) {
+	vec2 v = p - c;
+	return c + vec2(v.x * cos(a) - v.y * sin(a), v.x * sin(a) + v.y * cos(a));
+}
+
+vec2 plier(vec2 p, vec4 bras, vec4 a, float angle) {
+	// Rien ne bouge à l'épaule, tout bouge à partir du coude.
+	float long_bras = max(distance(bras.xy, bras.zw), 1.0);
+	float w = max(pres(p, bras, 42.0) * smoothstep(0.0, 0.55, distance(p, bras.xy) / long_bras), pres(p, a, 48.0));
+	return tourner(p, bras.xy, angle * w);
+}
+
 void vertex() {
 	teinte = COLOR;
+	vec2 p = UV * taille;
+	p = plier(p, bras_a, arme_a, angle_a);
+	p = plier(p, bras_b, arme_b, angle_b);
+	// Au-dessus de la taille, le corps tourne autour du bassin ; plus on monte, plus il suit.
+	vec2 bassin = vec2(taille.x * 0.5, 560.0);
+	p = tourner(p, bassin, buste * smoothstep(620.0, 260.0, p.y));
+	p.y += flexion * smoothstep(960.0, 620.0, p.y);
+	p.x += flexion * 0.35 * sin(clamp((p.y - 560.0) / 420.0, 0.0, 1.0) * PI);
+	VERTEX = p - vec2(taille.x * 0.5, taille.y);
 }
 
 // Garde les ombres et les plis du dessin, remplace la teinte.

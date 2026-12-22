@@ -47,7 +47,7 @@ Presque tout se règle dans Godot sans écrire de code : double-clique sur un fi
 | `outils/` | les dessins des monstres et des décors, avant leur transformation en images |
 | `tests/` | des robots qui jouent tout seuls pour vérifier le jeu |
 
-**Ajouter l'image d'une classe** : deux fichiers dans `images/personnages/`, par exemple pour la Rôdeuse `rodeuse.png` (fond transparent, tournée vers la droite, 1000 pixels de haut) et `rodeuse_masque.png` (même taille, fond noir : arme en rouge, écharpe en vert, tenue en bleu). La classe s'ouvre toute seule.
+**Ajouter l'image d'une classe** : deux fichiers dans `images/personnages/`, par exemple pour la Rôdeuse `rodeuse.png` (fond transparent, tournée vers la droite, 1000 pixels de haut) et `rodeuse_masque.png` (même taille, fond noir : arme en rouge, écharpe en vert, tenue en bleu). La classe s'ouvre toute seule. Pour que ses bras bougent, ajoute aussi une ligne dans `BRAS`, en haut de `scripts/heros_2d.gd`.
 
 ## Les anciennes versions
 
