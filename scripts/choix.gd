@@ -69,7 +69,7 @@ func _bande(i: int) -> void:
 	_bandes.append(p)
 	if ouverte:
 		var h := Heros2D.creer(c.id, c.h)
-		h.habiller(Partie.fiche(c.id).objets)
+		h.habiller(Partie.fiche(c.id))
 		h.position = Vector2(x + l / 2 + c.x, HAUT + c.h + 6)
 		p.add_child(h)
 		_heros.append(h)

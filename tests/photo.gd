@@ -17,6 +17,9 @@ func _go() -> void:
 			var o := Partie.tirer_objet(maxi(1, Partie.etape - i * 5), i % 3 == 0)
 			if i < 12:
 				Partie.equiper(o, Partie.equipe[i % 3])
+	if a[0] == "combat" and a.size() <= 3:
+		Partie.equipe.assign(["roi_des_cartes", "mage", "guerrier"])
+		Reseau.preparer_entrainement()
 	if a.size() > 4:
 		get_tree().create_timer(0.2).timeout.connect(func() -> void: 
 			if a[0] == "accueil":

@@ -98,7 +98,7 @@ func _placer_heros(i: int) -> void:
 func _actualiser_heros() -> void:
 	for i in _heros.size():
 		var id := Partie.equipe[i]
-		_heros[i].habiller(Partie.fiche(id).objets)
+		_heros[i].habiller(Partie.fiche(id))
 		_heros[i].modulate = Color.WHITE if _onglet == 0 or i == _choisi else Color(0.5, 0.48, 0.58)
 		_etiquettes[i].text = "%s, niveau %d" % [Partie.classe(id).nom, Partie.niveau_de(id)]
 		_etiquettes[i].add_theme_color_override("font_color", Style.OR if _onglet > 0 and i == _choisi else Style.CLAIR)

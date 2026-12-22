@@ -35,7 +35,7 @@ func montrer(c: Combat, gagne: bool) -> void:
 	for u in _miens():
 		var h := Heros2D.creer(u.classe, 270)
 		h.position = Vector2(836 + 152 * _heros.size(), 690)
-		h.habiller(Partie.fiche(u.classe).objets)
+		h.habiller(Partie.fiche(u.classe))
 		add_child(h)
 		_heros[u.classe] = h
 		if gagne:
@@ -183,7 +183,7 @@ func _montrer_butin() -> void:
 				Sons.jouer("parade")
 				Partie.equiper(o, u.classe)
 				for id: String in _heros:
-					_heros[id].habiller(Partie.fiche(id).objets)
+					_heros[id].habiller(Partie.fiche(id))
 				_heros[u.classe].eclair()
 				_montrer_butin())
 			h.add_child(b)

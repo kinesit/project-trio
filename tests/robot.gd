@@ -1,6 +1,7 @@
 extends Node
 ## Joue des combats tout seul, sans écran, pour vérifier que rien ne bloque et que la difficulté monte bien.
 ## godot --headless res://tests/robot.tscn -- <niveau d'adresse de 0 à 1> <étape>[,<étape>…] [répétitions] [classe,classe,classe]
+## godot --headless res://tests/robot.tscn -- 1 entrainement   vérifie le combat pour essayer les sorts.
 ## godot --headless res://tests/robot.tscn -- <adresse> aventure   enchaîne les 100 étapes depuis le niveau 1.
 
 var adresse := 0.6
@@ -25,6 +26,8 @@ func _jouer() -> void:
 	adresse = float(a[0]) if a else 0.6
 	if a.size() > 1 and a[1] == "aventure":
 		await _aventure()
+	elif a.size() > 1 and a[1] == "entrainement":
+		await _entrainement()
 	else:
 		for n in a[1].split(",") if a.size() > 1 else ["1"]:
 			var gagnes := 0
@@ -138,3 +141,23 @@ func _choisir(u: Combattant) -> Array:
 			score = v
 			meilleur = [s, t]
 	return meilleur
+
+
+## Quarante tours d'entraînement avec toutes les classes : personne ne tombe, chaque sort part, la partie ne change pas.
+func _entrainement() -> void:
+	Partie.equipe.assign(["roi_des_cartes", "mage", "chevalier_mage"])
+	Reseau.preparer_entrainement()
+	combat = load("res://scenes/combat.tscn").instantiate()
+	add_child(combat)
+	Engine.time_scale = 14.0
+	var lances := {}
+	while combat.tours < 60 and not combat.fini:
+		await get_tree().process_frame
+		if combat.attend_choix:
+			var u := combat.actif
+			var restants := u.sorts.filter(func(s: Sort) -> bool: return combat.utilisable(u, s) and not lances.has(s))
+			var s: Sort = restants[0] if restants else null
+			if s:
+				lances[s] = true
+			combat.choisir(s, combat.cibles(s)[0] if s and s.cible in [Sort.Cible.ENNEMI, Sort.Cible.ALLIE] else null)
+	print("entraînement : %d sorts lancés sur 39, debout %d et %d, fini %s, niveau du Mage %d" % [lances.size(), combat.vivants(true).size(), combat.vivants(false).size(), combat.fini, Partie.niveau_de("mage")])

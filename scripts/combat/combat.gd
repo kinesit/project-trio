@@ -58,10 +58,15 @@ var effets := Effets.new()
 var interface := CombatInterface.new()
 
 
+## Combat pour essayer les sorts : les monstres ne frappent pas et reprennent toute leur vie.
+var entrainement := false
+
+
 func _ready() -> void:
 	if Reseau.combat.is_empty():
 		Reseau.preparer_solo(Partie.etape)
 	etape = int(Reseau.combat.etape)
+	entrainement = Reseau.combat.get("entrainement", false)
 	alea.seed = int(Reseau.combat.graine)
 	Reseau.recu.connect(_recevoir)
 	add_child(_monde)
@@ -95,7 +100,7 @@ func _placer() -> void:
 		u.couleur = c.couleur
 		u.sorts = c.sorts_appris(niveau)
 		var h := Heros2D.creer(f.classe, HAUTEURS.get(f.classe, 330.0))
-		h.habiller(f.objets)
+		h.habiller(f)
 		if niveau >= Partie.NIVEAU_MAX:
 			h.porter("contour", Color(c.couleur.lightened(0.3), 1.0))
 		u.installer(h, h.hauteur)
@@ -106,7 +111,7 @@ func _placer() -> void:
 	var allege_degats := 1.0 - 0.2 * absents
 	for i in monstres.size():
 		var m := monstres[i]
-		var u := _creer(m.nom, PLACES_MONSTRES[monstres.size()][i], roundi(m.pv * Partie.force_pv(etape) * allege_pv), m.vitesse, Partie.force_degats(etape) * (1.0 if m.boss else 1.35) * allege_degats, false)
+		var u := _creer(m.nom, PLACES_MONSTRES[monstres.size()][i], roundi(m.pv * Partie.force_pv(etape) * allege_pv * (30 if entrainement else 1)), m.vitesse, Partie.force_degats(etape) * (1.0 if m.boss else 1.35) * allege_degats, false)
 		u.boss = m.boss
 		u.vole = m.vole
 		u.attaques = m.attaques
@@ -213,7 +218,7 @@ func _cle_defense(u: Combattant) -> String:
 # ---------- Déroulement ----------
 
 func _derouler() -> void:
-	interface.annoncer("Étape %d" % etape, "or")
+	interface.annoncer("Entraînement" if entrainement else "Étape %d" % etape, "or")
 	await attendre(1.1)
 	while true:
 		var file := unites.filter(func(u: Combattant) -> bool: return u.vivant())
@@ -222,9 +227,13 @@ func _derouler() -> void:
 		actif = file[0]
 		actif.prochain += 100.0 / actif.vitesse
 		tours += 1
+		if entrainement:
+			_remettre_a_neuf()
 		interface.actualiser()
 		if actif.heros:
 			await _tour_heros(actif)
+		elif entrainement:
+			_passer_tour(actif)
 		else:
 			await _tour_monstre(actif)
 		cadrer()
@@ -242,7 +251,7 @@ func _derouler() -> void:
 
 func _tour_heros(u: Combattant) -> void:
 	u.protege = false
-	u.pa = PA_PAR_TOUR + u.pa_bonus
+	u.pa = PA_PAR_TOUR * (2 if entrainement else 1) + u.pa_bonus
 	u.pa_bonus = 0
 	await _aller(u, u.place + Vector2(34, 0), 0.2)
 	if Partie.classe(u.classe).tire_une_carte:
@@ -263,6 +272,24 @@ func _tour_heros(u: Combattant) -> void:
 	u.elan_de_chance = 1.0
 	if u.vivant():
 		await _aller(u, u.place, 0.2)
+
+
+## À l'entraînement : monstres en pleine forme, héros à moitié blessés pour que les soins servent à quelque chose.
+func _remettre_a_neuf() -> void:
+	potions = POTIONS
+	for u in unites:
+		if not u.heros:
+			u.pv = u.pv_max
+		elif u.pv > u.pv_max * 0.9:
+			u.pv = u.pv_max / 2
+
+
+## Le monstre ne fait rien, mais ses états s'usent comme d'habitude.
+func _passer_tour(u: Combattant) -> void:
+	for e in u.etats.keys():
+		u.etats[e] -= 1
+		if u.etats[e] <= 0:
+			u.etats.erase(e)
 
 
 ## Le Roi des Cartes tire un bonus au début de son tour.
@@ -387,6 +414,8 @@ func _executer(u: Combattant, s: Sort, t: Combattant) -> void:
 			for h in soignes:
 				effets.cercle(h.position, s.couleur)
 				effets.aura(h.position, s.couleur, 26)
+				if u.heros and Partie.classe(u.classe).tire_une_carte and not s.objet:
+					effets.tirer_carte(h.sommet() + Vector2(0, 40), s.couleur)
 			await attendre(0.3)
 			if s.cible == Sort.Cible.ALLIE_A_TERRE:
 				await _relever(t)
@@ -434,6 +463,8 @@ func _attaquer(u: Combattant, s: Sort, t: Combattant) -> int:
 	var centre := Vector2.ZERO
 	for v in victimes:
 		centre += v.position / victimes.size()
+	# Le Roi des Cartes fait tout avec ses cartes, même ses sorts partagés avec d'autres classes.
+	var cartes := u.heros and Partie.classe(u.classe).tire_une_carte
 	match s.animation:
 		Sort.Animation_.COUP:
 			u.poser(-0.06, Vector2(-30, 0), 0.24, Vector2.ONE, Combattant.ELAN)
@@ -519,6 +550,12 @@ func _attaquer(u: Combattant, s: Sort, t: Combattant) -> int:
 			await attendre(0.7)
 		Sort.Animation_.RAYON:
 			await _incanter(u, c, 0.5)
+			if cartes:
+				# La carte se retourne devant lui, et le rayon part de la carte.
+				main += Vector2(70, -30)
+				effets.tirer_carte(main, c)
+				Sons.jouer("magie")
+				await attendre(0.42)
 			effets.rayon(main, t.milieu(), c)
 			effets.explosion(t.milieu(), c, 1.5)
 			interface.flash()
@@ -529,7 +566,10 @@ func _attaquer(u: Combattant, s: Sort, t: Combattant) -> int:
 			for i in 5:
 				for v in victimes:
 					var sol := v.position + Vector2(randf_range(-80, 80), randf_range(-60, 0))
-					effets.projectile(sol + Vector2(-330, -620), sol, c, 1.3, 0.3, 0.0)
+					if cartes:
+						effets.lancer_carte(sol + Vector2(-330, -620), sol, c, 0.32, 1.15)
+					else:
+						effets.projectile(sol + Vector2(-330, -620), sol, c, 1.3, 0.3, 0.0)
 				await attendre(0.12)
 				_secousse = 7
 			await attendre(0.17)
@@ -575,6 +615,11 @@ func _attaquer(u: Combattant, s: Sort, t: Combattant) -> int:
 			Sons.jouer("tonnerre")
 		Sort.Animation_.DRAIN:
 			await _incanter(u, c)
+			if cartes:
+				Sons.jouer("esquive")
+				effets.lancer_carte(u.position + Vector2(110, -u.hauteur * 0.8), t.milieu(), c, 0.28, 1.1)
+				await attendre(0.28)
+				effets.lancer_carte(t.milieu(), u.milieu(), c, 0.5, 0.9)
 			effets.cercle(t.position, c)
 			for i in 5:
 				effets.projectile(t.milieu(), u.milieu(), c, 0.6, 0.4 + i * 0.06, 60 + i * 28)

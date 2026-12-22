@@ -23,6 +23,10 @@ var dessin := MeshInstance2D.new()
 ## Attitude en cours : angle_a, angle_b, buste, flexion.
 var pose := {"angle_a": 0.0, "angle_b": 0.0, "buste": 0.0, "flexion": 0.0}
 var sens_a := 1.0
+var _classe := ""
+## L'aura du niveau 100, derrière et devant le dessin.
+var _aura: Aura
+var _aura_devant: Node2D
 var _mouvement: Tween
 var _temps := randf() * 10.0
 var matiere := ShaderMaterial.new()
@@ -31,6 +35,7 @@ var matiere := ShaderMaterial.new()
 static func creer(classe: String, hauteur_ := 400.0) -> Heros2D:
 	var h := Heros2D.new()
 	h.hauteur = hauteur_
+	h._classe = classe
 	h.dessin.texture = load("res://images/personnages/%s.png" % classe)
 	h.matiere.shader = SHADER
 	h.matiere.set_shader_parameter("masque", load("res://images/personnages/%s_masque.png" % classe))
@@ -58,8 +63,16 @@ func porter(piece: String, couleur: Color) -> void:
 	matiere.set_shader_parameter(piece, couleur)
 
 
-## Montre tous les objets d'une fiche de héros (voir Partie.fiche). Un objet épique ou légendaire fait briller le contour.
-func habiller(objets: Array) -> void:
+## Montre une fiche de héros (voir Partie.fiche) : ses objets, et son aura au niveau 100.
+## Un objet épique ou légendaire fait briller le contour.
+func habiller(fiche: Dictionary) -> void:
+	var objets: Array = fiche.objets
+	if int(fiche.niveau) >= Partie.NIVEAU_MAX and _aura == null:
+		_aura_devant = Node2D.new()
+		_aura = Aura.creer(_classe, hauteur, _aura_devant)
+		add_child(_aura)
+		move_child(_aura, 0)
+		add_child(_aura_devant)
 	for p in ["arme", "cape", "tenue", "contour"]:
 		porter(p, Color.TRANSPARENT)
 	var plus_rare := 1
@@ -86,6 +99,10 @@ func prendre_pose(p: Dictionary, duree := 0.15, elan := Tween.EASE_OUT) -> void:
 
 func _process(d: float) -> void:
 	_temps += d
+	if _aura:
+		# À terre, l'aura s'éteint.
+		_aura.visible = float(matiere.get_shader_parameter("gris") if matiere.get_shader_parameter("gris") != null else 0.0) < 0.3
+		_aura_devant.visible = _aura.visible
 	# Au repos, les bras et le buste ne sont jamais tout à fait immobiles.
 	var r := sin(_temps * 1.9)
 	matiere.set_shader_parameter("angle_a", (pose.angle_a if sens_a > 0 else _angle_a_cartes()) + r * 0.035)

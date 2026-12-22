@@ -110,7 +110,7 @@ func _salon() -> void:
 			continue
 		var j: Dictionary = Reseau.joueurs[ids[i]]
 		var h := Heros2D.creer(j.fiche.classe, 370)
-		h.habiller(j.fiche.objets)
+		h.habiller(j.fiche)
 		h.position = p
 		_page.add_child(h)
 		var pret: String = "Hôte" if ids[i] == 1 else ("Prêt" if j.pret else "Se prépare")

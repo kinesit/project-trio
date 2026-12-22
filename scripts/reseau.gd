@@ -65,6 +65,14 @@ func preparer_solo(n: int) -> void:
 	combat = {"numero": 0, "etape": n, "graine": randi(), "fiches": Partie.equipe.map(func(c: String) -> Dictionary: return Partie.fiche(c)), "joueurs": Partie.equipe.map(func(_c: String) -> int: return 1)}
 
 
+## Un combat pour essayer les sorts : l'équipe au niveau 100, sans rien gagner ni perdre.
+func preparer_entrainement() -> void:
+	preparer_solo(93)
+	combat.entrainement = true
+	for f in combat.fiches:
+		f.niveau = Partie.NIVEAU_MAX
+
+
 ## Envoie un choix de combat aux autres.
 func publier(cle: String, valeur: Variant) -> void:
 	if en_ligne:

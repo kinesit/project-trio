@@ -12,6 +12,7 @@ const LIEUX := [
 	{"id": "equipe", "nom": "Taverne", "bouton": "Équipe", "etiquette": Vector2(250, 78),
 		"forme": [Vector2(30, 300), Vector2(130, 185), Vector2(390, 100), Vector2(480, 190), Vector2(575, 240), Vector2(692, 392), Vector2(655, 420), Vector2(655, 590), Vector2(430, 615), Vector2(330, 625), Vector2(60, 610), Vector2(20, 440)]},
 	{"id": "sorts", "nom": "Tes héros", "bouton": "Sorts", "etiquette": Vector2(934, 345), "forme": []},
+	{"id": "entrainement", "nom": "Entraînement", "bouton": "Tester les sorts", "etiquette": Vector2(867, 566), "forme": []},
 	{"id": "plusieurs", "nom": "À plusieurs", "bouton": "À plusieurs", "etiquette": Vector2(612, 428),
 		"forme": [Vector2(728, 645), Vector2(765, 590), Vector2(790, 640), Vector2(850, 622), Vector2(880, 655), Vector2(855, 680), Vector2(855, 790), Vector2(822, 835), Vector2(790, 800), Vector2(780, 880), Vector2(752, 880), Vector2(755, 690)]},
 ]
@@ -94,7 +95,7 @@ func _placer_heros(i: int) -> void:
 	add_child(ombre)
 	var h := Heros2D.creer(id, Combat.HAUTEURS.get(id, 330.0) * 0.63)
 	h.position = PLACES[i]
-	h.habiller(Partie.fiche(id).objets)
+	h.habiller(Partie.fiche(id))
 	add_child(h)
 	while _heros.size() < Partie.equipe.size():
 		_heros.append(null)
@@ -108,13 +109,13 @@ func _barre() -> void:
 	add_child(fond)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 12)
-	h.position = Vector2(171, 652)
+	h.position = Vector2(112, 652)
 	add_child(h)
 	for i in LIEUX.size():
 		var b := Style.bouton(LIEUX[i].bouton, i == 0)
 		if i:
 			b.add_theme_stylebox_override("normal", Style.boite(Color(Style.NUIT, 0.8), Color(Style.OR, 0.5), 12))
-		b.custom_minimum_size = Vector2(178, 50)
+		b.custom_minimum_size = Vector2(166, 50)
 		b.pressed.connect(_ouvrir.bind(i))
 		b.mouse_entered.connect(_survoler.bind(i))
 		b.mouse_exited.connect(_survoler.bind(-1))
@@ -133,6 +134,8 @@ func _detail_de(i: int) -> String:
 			return "Choisir tes trois héros"
 		"sorts":
 			return "Voir les sorts de l'équipe"
+		"entrainement":
+			return "Ton équipe au niveau 100, sans danger"
 	return "En ligne, un héros chacun"
 
 
@@ -175,6 +178,9 @@ func _ouvrir(i: int) -> void:
 			Partie.aller("aventure")
 		"equipe":
 			Partie.aller("choix")
+		"entrainement":
+			Reseau.preparer_entrainement()
+			Partie.aller("combat")
 		"plusieurs":
 			Partie.aller("salon")
 

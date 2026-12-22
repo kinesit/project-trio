@@ -55,13 +55,14 @@ func preparer(c: Combat) -> void:
 	quitter.position = Vector2(1180, 14)
 	quitter.pressed.connect(func() -> void:
 		# Un deuxième appui confirme, pour ne pas perdre un combat par erreur.
-		if quitter.text == "Quitter":
+		if quitter.text == "Quitter" and not combat.entrainement:
 			quitter.text = "Vraiment ?"
 			get_tree().create_timer(2.5, true, false, true).timeout.connect(func() -> void: quitter.text = "Quitter")
 			return
 		var ligne := Reseau.en_ligne
+		var essai := combat.entrainement
 		Reseau.quitter()
-		Partie.aller("accueil" if ligne else "aventure"))
+		Partie.aller("accueil" if ligne or essai else "aventure"))
 	_racine.add_child(quitter)
 	_racine.add_child(_fleches)
 	_fleches.draw.connect(_dessiner_fleches)
